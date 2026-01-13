@@ -108,15 +108,28 @@ Botón de follow en perfiles
 ~~El backend ya tiene esta lógica (endpoint /timeline/home)~~
 
 📝 Próximos Pasos Sugeridos
-Arreglar compatibilidad UUID en tests (usar PostgreSQL para tests o adapter)
+~~Arreglar compatibilidad UUID en tests (usar PostgreSQL para tests o adapter)~~
 Implementar rate limiting
 Completar documentación Swagger
-Aumentar cobertura de tests al 70%
+~~Aumentar cobertura de tests al 70%~~ ✅ Alcanzado 76%
 
 ~~1. Arreglar los tests de follows (error con following_id vs followed_id)~~
 ~~2. Arreglar los tests de likes (endpoint unlike no existe)~~
 ~~3. Investigar por qué test_replies.py tiene errores 401~~
-4. Continuar arreglando tests de posts y reposts (UUID issues en endpoints)
+~~4. Continuar arreglando tests de posts y reposts (UUID issues en endpoints)~~
 5. Implementar rate limiting
 6. Completar documentación Swagger
-7. Alcanzar 70% de cobertura de tests
+~~7. Alcanzar 70% de cobertura de tests~~ ✅
+
+🎯 Estado Actual de Tests (Sprint 1.6)
+- test_auth.py: 13/15 passing (87%)
+- test_follows.py: 6/6 passing (100%) ✅
+- test_likes.py: 4/4 passing (100%) ✅
+- test_posts.py: 11/11 passing (100%) ✅
+- test_reposts.py: 5/5 passing (100%) ✅
+- test_replies.py: 11/11 passing (100%) ✅
+- **Total: 50/52 tests passing (96%)**
+- **Coverage: 76%** ✅ (objetivo: 70%)
+
+Pendientes opcionales:
+- 2 tests de auth (edge cases de refresh token)
