@@ -4,8 +4,11 @@ import 'package:go_router/go_router.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import '../../../core/models/post_model.dart';
 import '../../posts/providers/like_provider.dart';
+import '../../posts/providers/repost_provider.dart';
 import '../../posts/presentation/dialogs/reply_dialog.dart';
 import '../../posts/presentation/pages/post_detail_page.dart';
+import '../providers/timeline_provider.dart';
+import '../providers/discover_timeline_provider.dart';
 
 class PostCard extends ConsumerWidget {
   final PostModel post;
@@ -15,6 +18,7 @@ class PostCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final likeNotifier = ref.read(likeProvider.notifier);
+    final repostNotifier = ref.read(repostProvider.notifier);
 
     return GestureDetector(
       onTap: () {
@@ -170,7 +174,46 @@ class PostCard extends ConsumerWidget {
                         icon: Icons.repeat,
                         count: post.repostsCount,
                         color: Colors.grey.shade600,
-                        onTap: () {},
+                        onTap: () async {
+                          // Toggle repost
+                          final success = await repostNotifier.createRepost(
+                            post.id,
+                          );
+                          if (success != null) {
+                            // Update post in timeline providers
+                            final updatedPost = post.copyWith(
+                              repostsCount: post.repostsCount + 1,
+                            );
+                            ref
+                                .read(timelineProvider.notifier)
+                                .updatePost(updatedPost);
+                            ref
+                                .read(discoverTimelineProvider.notifier)
+                                .updatePost(updatedPost);
+
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Post reposted!'),
+                                  duration: Duration(seconds: 2),
+                                ),
+                              );
+                            }
+                          } else {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    ref.read(repostProvider).error ??
+                                        'Failed to repost',
+                                  ),
+                                  backgroundColor: Colors.red,
+                                ),
+                              );
+                            }
+                          }
+                        },
+                        stopPropagation: true,
                       ),
                       _ActionButton(
                         icon: post.isLikedByUser
