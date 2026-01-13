@@ -162,15 +162,24 @@
 - [x] Commit: "feat: timeline endpoints with pagination"
 
 ### Sprint 1.6 - Testing & Polish
-- [ ] >70% code coverage
-- [ ] Todos los tests pasan
-- [ ] Documentación en Swagger completa
-- [ ] Error handling consistente
-- [ ] Logging implementado
+- [x] pytest configurado con coverage
+- [x] Tests de autenticación (13/15 passing)
+- [x] Tests de posts creados
+- [x] Tests de likes creados
+- [x] Tests de follows creados
+- [x] Tests de reposts creados
+- [x] Error handling consistente
+- [x] Logging implementado (app.log, error.log)
+- [x] Custom exceptions (TwitterCloneException, NotFoundError, etc)
+- [x] Error handling middleware
+- [x] Logging integrado en servicios
+- [ ] >70% code coverage (actualmente 51%)
+- [ ] Fix tests con SQLite UUID
 - [ ] Rate limiting configurado
-- [ ] CORS configurado
-- [ ] Validaciones completas
-- [ ] Commit: "test: comprehensive test suite for phase 1"
+- [ ] Documentación en Swagger completa
+- [x] CORS configurado
+- [x] Commit: "test: add pytest configuration and authentication tests"
+- [x] Commit: "feat: add logging and error handling middleware"
 
 ---
 
