@@ -173,8 +173,7 @@ class PostService:
     def create_repost(
         db: Session,
         user_id: str,
-        post_id: str,
-        comment: str | None = None
+        original_post_id: str
     ) -> Post:
         """
         Create a repost (retweet)
@@ -182,26 +181,28 @@ class PostService:
         Args:
             db: Database session
             user_id: User creating the repost
-            post_id: ID of post to repost
-            comment: Optional comment (quote tweet)
+            original_post_id: ID of post to repost
             
         Returns:
             Created repost
         """
+        from app.models import Profile
+        
         # Verify original post exists
         original_post = db.query(Post).filter(
-            Post.id == post_id,
+            Post.id == original_post_id,
             Post.is_deleted == False
         ).first()
         
         if not original_post:
             raise ValueError("Original post not found")
         
-        # Create repost
+        # Create repost - reference original post via repost_of_id
+        # Content is empty for pure reposts (no quote tweet)
         repost = Post(
             user_id=user_id,
-            content=comment or "",
-            repost_of_id=post_id
+            content="",  # Empty content for pure repost
+            repost_of_id=original_post_id
         )
         
         db.add(repost)
@@ -257,3 +258,35 @@ class PostService:
         ).offset(offset).limit(page_size).all()
         
         return results, total
+    
+    @staticmethod
+    def delete_repost(db: Session, repost_id: str, original_post_id: str) -> None:
+        """
+        Delete a repost (undo retweet)
+        
+        Args:
+            db: Database session
+            repost_id: ID of the repost to delete
+            original_post_id: ID of the original post
+        """
+        from app.models import Profile
+        
+        # Get repost
+        repost = db.query(Post).filter(Post.id == repost_id).first()
+        if not repost:
+            return
+        
+        # Mark as deleted
+        repost.is_deleted = True
+        
+        # Decrement reposts count on original post
+        original_post = db.query(Post).filter(Post.id == original_post_id).first()
+        if original_post and original_post.reposts_count > 0:
+            original_post.reposts_count -= 1
+        
+        # Decrement user's posts count
+        profile = db.query(Profile).filter(Profile.user_id == repost.user_id).first()
+        if profile and profile.posts_count > 0:
+            profile.posts_count -= 1
+        
+        db.commit()

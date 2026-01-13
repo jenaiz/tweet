@@ -353,3 +353,101 @@ async def get_post_replies(
         page_size=page_size,
         has_more=has_more
     )
+
+
+@router.post("/{post_id}/repost", response_model=PostResponse, status_code=status.HTTP_201_CREATED)
+async def repost(
+    post_id: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """
+    Repost (retweet) a post
+    
+    Creates a new post that references the original post via repost_of_id.
+    Increments the reposts_count of the original post.
+    
+    Validations:
+    - Original post must exist and not be deleted
+    - User cannot repost their own post
+    - User cannot repost the same post twice
+    """
+    # Get original post
+    original_post = PostService.get_post_by_id(db, post_id)
+    if not original_post or original_post.is_deleted:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Post not found"
+        )
+    
+    # Check if user is trying to repost their own post
+    if str(original_post.user_id) == str(current_user.id):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot repost your own post"
+        )
+    
+    # Check if user has already reposted this post
+    existing_repost = db.query(Post).filter(
+        Post.user_id == current_user.id,
+        Post.repost_of_id == original_post.id,
+        Post.is_deleted == False
+    ).first()
+    
+    if existing_repost:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="You have already reposted this post"
+        )
+    
+    # Create repost (new post with repost_of_id)
+    repost = PostService.create_repost(
+        db=db,
+        user_id=str(current_user.id),
+        original_post_id=post_id
+    )
+    
+    # Get author info
+    from app.models import Profile
+    profile = db.query(Profile).filter(Profile.user_id == current_user.id).first()
+    
+    return _post_to_response(repost, current_user, profile, str(current_user.id), db)
+
+
+@router.delete("/{post_id}/repost", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_repost(
+    post_id: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """
+    Delete a repost (undo retweet)
+    
+    Finds the user's repost of the specified post and deletes it.
+    Decrements the reposts_count of the original post.
+    """
+    # Get original post
+    original_post = PostService.get_post_by_id(db, post_id)
+    if not original_post:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Post not found"
+        )
+    
+    # Find user's repost
+    repost = db.query(Post).filter(
+        Post.user_id == current_user.id,
+        Post.repost_of_id == original_post.id,
+        Post.is_deleted == False
+    ).first()
+    
+    if not repost:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Repost not found"
+        )
+    
+    # Delete repost
+    PostService.delete_repost(db, str(repost.id), post_id)
+    
+    return None
