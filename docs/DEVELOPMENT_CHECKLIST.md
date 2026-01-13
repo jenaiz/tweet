@@ -164,22 +164,27 @@
 ### Sprint 1.6 - Testing & Polish
 - [x] pytest configurado con coverage
 - [x] Tests de autenticación (13/15 passing)
-- [x] Tests de posts creados
-- [x] Tests de likes creados
-- [x] Tests de follows creados
-- [x] Tests de reposts creados
+- [x] Tests de posts creados (necesitan UUID fixes)
+- [x] Tests de likes creados y funcionando (4/4 ✅)
+- [x] Tests de follows creados y funcionando (6/6 ✅)
+- [x] Tests de reposts creados (necesitan UUID fixes)
 - [x] Error handling consistente
 - [x] Logging implementado (app.log, error.log)
 - [x] Custom exceptions (TwitterCloneException, NotFoundError, etc)
 - [x] Error handling middleware
 - [x] Logging integrado en servicios
-- [ ] >70% code coverage (actualmente 51%)
-- [ ] Fix tests con SQLite UUID
+- [x] UUID compatibility fixes para PostgreSQL tests
+- [x] Base de datos de test (tweet_db_test) en PostgreSQL
+- [ ] Tests de posts funcionando (11 pendientes)
+- [ ] Tests de reposts funcionando (5 pendientes)
+- [ ] >70% code coverage (actualmente 60%)
 - [ ] Rate limiting configurado
 - [ ] Documentación en Swagger completa
 - [x] CORS configurado
 - [x] Commit: "test: add pytest configuration and authentication tests"
 - [x] Commit: "feat: add logging and error handling middleware"
+- [x] Commit: "fix: UUID compatibility for PostgreSQL tests"
+- [x] Commit: "fix: UUID conversion in follow, like and post services"
 
 ---
 
