@@ -1,6 +1,7 @@
 """
 Authentication dependencies
 """
+import uuid
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
@@ -47,8 +48,14 @@ async def get_current_user(
             raise credentials_exception
         
         # Get user ID from token
-        user_id: str = payload.get("sub")
-        if user_id is None:
+        user_id_str: str = payload.get("sub")
+        if user_id_str is None:
+            raise credentials_exception
+        
+        # Convert string to UUID for database query
+        try:
+            user_id = uuid.UUID(user_id_str)
+        except (ValueError, AttributeError):
             raise credentials_exception
             
     except JWTError:

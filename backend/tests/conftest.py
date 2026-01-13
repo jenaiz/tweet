@@ -1,38 +1,114 @@
 """
 Test fixtures and configuration
 """
+import os
 import pytest
+import uuid
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event, TypeDecorator, CHAR, text
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
+from sqlalchemy.dialects.postgresql import UUID
 
 from app.main import app
 from app.database import Base, get_db
 from app.models import User, Profile
 from app.utils.password import hash_password
 
-# Create in-memory SQLite database for testing
-SQLALCHEMY_TEST_DATABASE_URL = "sqlite:///:memory:"
 
-engine = create_engine(
-    SQLALCHEMY_TEST_DATABASE_URL,
-    connect_args={"check_same_thread": False},
-    poolclass=StaticPool,
+# Custom UUID type for SQLite compatibility
+class GUID(TypeDecorator):
+    """Platform-independent GUID type.
+    Uses PostgreSQL's UUID type, otherwise uses CHAR(36), storing as stringified hex values.
+    """
+    impl = CHAR
+    cache_ok = True
+
+    def load_dialect_impl(self, dialect):
+        if dialect.name == 'postgresql':
+            return dialect.type_descriptor(UUID())
+        else:
+            return dialect.type_descriptor(CHAR(36))
+
+    def process_bind_param(self, value, dialect):
+        if value is None:
+            return value
+        elif dialect.name == 'postgresql':
+            return str(value)
+        else:
+            if isinstance(value, uuid.UUID):
+                return str(value)
+            else:
+                return str(value)
+
+    def process_result_value(self, value, dialect):
+        if value is None:
+            return value
+        else:
+            if isinstance(value, uuid.UUID):
+                return value
+            else:
+                return uuid.UUID(value)
+
+
+# Use PostgreSQL for tests if available, otherwise SQLite
+TEST_DATABASE_URL = os.getenv(
+    "TEST_DATABASE_URL",
+    "postgresql://postgres:postgres@localhost:5432/tweet_db_test"
 )
+
+# Check if we can connect to PostgreSQL
+use_postgres = False
+try:
+    test_engine = create_engine(TEST_DATABASE_URL)
+    with test_engine.connect() as conn:
+        conn.execute(text("SELECT 1"))
+    use_postgres = True
+    test_engine.dispose()
+    print("\n✓ Using PostgreSQL for tests")
+except Exception as e:
+    print(f"\n⚠ PostgreSQL not available ({str(e)}), falling back to SQLite")
+    TEST_DATABASE_URL = "sqlite:///:memory:"
+
+# Create engine based on available database
+if use_postgres:
+    engine = create_engine(TEST_DATABASE_URL, echo=False)
+else:
+    engine = create_engine(
+        TEST_DATABASE_URL,
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    
+    # Register UUID adapter for SQLite
+    @event.listens_for(engine, "connect")
+    def set_sqlite_pragma(dbapi_conn, connection_record):
+        """Configure SQLite connection"""
+        cursor = dbapi_conn.cursor()
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.close()
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
 @pytest.fixture(scope="function")
 def db_session():
     """Create a fresh database for each test"""
+    # Create all tables
     Base.metadata.create_all(bind=engine)
+    
     db = TestingSessionLocal()
     try:
         yield db
     finally:
         db.close()
-        Base.metadata.drop_all(bind=engine)
+        # Clean up: drop all tables after test
+        if use_postgres:
+            # For PostgreSQL, we need to drop tables in the correct order due to foreign keys
+            db.rollback()
+            Base.metadata.drop_all(bind=engine)
+        else:
+            # For SQLite, simple drop is fine
+            Base.metadata.drop_all(bind=engine)
 
 
 @pytest.fixture(scope="function")
