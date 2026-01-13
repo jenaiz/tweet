@@ -7,8 +7,9 @@ import uuid
 from sqlalchemy.orm import Session
 from sqlalchemy import and_, or_
 
-from app.models import Post, User, Profile, Hashtag, PostHashtag, Mention
+from app.models import Post, User, Profile, Hashtag, PostHashtag, Mention, NotificationType
 from app.utils.text_parser import extract_hashtags, extract_mentions
+from app.services import notification_service
 
 logger = logging.getLogger(__name__)
 
@@ -69,6 +70,17 @@ class PostService:
             if parent_post:
                 parent_post.replies_count += 1
                 logger.debug(f"Incremented reply count for post {reply_to_id}")
+                
+                # Create notification for parent post author (if not self-reply)
+                if parent_post.user_id != user_uuid:
+                    notification_service.create_notification(
+                        db=db,
+                        user_id=parent_post.user_id,
+                        notification_type=NotificationType.REPLY,
+                        content="replied to your post",
+                        related_post_id=post.id,
+                        related_user_id=user_uuid
+                    )
         
         # Update user's posts count
         profile = db.query(Profile).filter(Profile.user_id == user_uuid).first()
@@ -102,6 +114,17 @@ class PostService:
                 mention = Mention(post_id=post.id, mentioned_user_id=mentioned_user.id)
                 db.add(mention)
                 logger.debug(f"Created mention for user @{username}")
+                
+                # Create notification for mentioned user (if not self-mention)
+                if mentioned_user.id != user_uuid:
+                    notification_service.create_notification(
+                        db=db,
+                        user_id=mentioned_user.id,
+                        notification_type=NotificationType.MENTION,
+                        content="mentioned you in a post",
+                        related_post_id=post.id,
+                        related_user_id=user_uuid
+                    )
         
         db.commit()
         db.refresh(post)

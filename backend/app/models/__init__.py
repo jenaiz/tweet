@@ -10,5 +10,6 @@ from app.models.like import Like
 from app.models.hashtag import Hashtag
 from app.models.post_hashtag import PostHashtag
 from app.models.mention import Mention
+from app.models.notification import Notification, NotificationType
 
-__all__ = ["User", "Profile", "SocialAuth", "Post", "Follow", "Like", "Hashtag", "PostHashtag", "Mention"]
+__all__ = ["User", "Profile", "SocialAuth", "Post", "Follow", "Like", "Hashtag", "PostHashtag", "Mention", "Notification", "NotificationType"]

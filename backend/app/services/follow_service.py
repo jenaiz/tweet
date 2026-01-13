@@ -5,7 +5,8 @@ import uuid
 from sqlalchemy.orm import Session
 from sqlalchemy import and_, or_, exists
 
-from app.models import Follow, User, Profile
+from app.models import Follow, User, Profile, NotificationType
+from app.services import notification_service
 
 
 class FollowService:
@@ -67,6 +68,15 @@ class FollowService:
             follower_profile.following_count += 1
         if followed_profile:
             followed_profile.followers_count += 1
+        
+        # Create notification for followed user
+        notification_service.create_notification(
+            db=db,
+            user_id=followed_user.id,
+            notification_type=NotificationType.FOLLOW,
+            content="started following you",
+            related_user_id=follower_uuid
+        )
         
         db.commit()
         return True, f"Successfully followed @{followed_username}"

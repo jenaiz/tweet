@@ -5,7 +5,8 @@ from sqlalchemy.orm import Session
 from sqlalchemy import and_
 from uuid import UUID
 
-from app.models import Like, Post
+from app.models import Like, Post, NotificationType
+from app.services import notification_service
 
 
 class LikeService:
@@ -46,6 +47,17 @@ class LikeService:
         post = db.query(Post).filter(Post.id == UUID(post_id)).first()
         if post:
             post.likes_count += 1
+            
+            # Create notification for post author (if not self-like)
+            if post.user_id != UUID(user_id):
+                notification_service.create_notification(
+                    db=db,
+                    user_id=post.user_id,
+                    notification_type=NotificationType.LIKE,
+                    content="liked your post",
+                    related_post_id=post.id,
+                    related_user_id=UUID(user_id)
+                )
         
         db.commit()
         return True
