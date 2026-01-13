@@ -1,0 +1,631 @@
+# Checklist de Desarrollo - Twitter Clone
+
+## 🎯 Estado Actual del Proyecto
+
+**Última actualización**: 13 de Enero 2026
+
+### ✅ Completado
+- **Backend**: FastAPI completo con autenticación, posts, timeline, likes, follows
+- **Frontend**: Flutter con auth, timeline con tabs (For You/Following), crear posts, likes, perfiles, follows
+- **Infraestructura**: PostgreSQL, backend en localhost:8000, frontend en localhost:8090
+- **Datos de prueba**: 6 usuarios (demouser + alice, bob, carol, david, emma), 20+ posts
+
+### 🚧 En Progreso
+- **Testing**: Cobertura de tests aún limitada
+- **UI/UX**: Algunos detalles de pulido pendientes
+
+### 📍 Próximos Pasos Recomendados
+1. **Replies/Comentarios** - Sistema de respuestas a posts
+2. **Búsqueda** - Buscar usuarios y posts
+3. **Notificaciones** - Sistema de notificaciones push
+4. **Imágenes** - Upload de avatares, banners y fotos en posts
+5. **Testing** - Aumentar cobertura de tests
+
+---
+
+## 📋 Pre-Desarrollo
+
+- [ ] Leer toda la documentación en `/docs`
+- [ ] Instalar todas las herramientas necesarias
+- [ ] Crear cuentas necesarias (GitHub, etc.)
+- [ ] Fork/clonar repositorio
+- [ ] Configurar git config (email, name)
+- [ ] Crear rama development principal
+
+## 🔧 Configuración Local
+
+### PostgreSQL
+- [x] Instalar PostgreSQL
+- [x] Iniciar servidor PostgreSQL (Docker)
+- [x] Crear base de datos `tweet_db`
+- [x] Verificar conexión con psql
+- [x] Crear usuario (si es necesario)
+
+### Backend Python
+- [x] Python 3.14 instalado
+- [x] venv creado y activado
+- [x] requirements.txt instalado
+- [x] .env configurado con credenciales
+- [x] Conexión a BD verificada
+- [ ] Primer test pasando
+
+### Frontend Flutter
+- [x] Flutter 3.13+ instalado (3.38.5)
+- [ ] Android SDK configurado
+- [ ] Xcode configurado (iOS)
+- [x] Emulador/dispositivo disponible (web-server)
+- [x] `flutter pub get` ejecutado
+- [x] App corre sin errores
+
+## 📱 Fase 1: Backend Base
+
+### Sprint 1.0 - Setup Inicial
+- [x] Crear estructura de carpetas
+- [x] Instalar dependencias base
+- [x] Configurar FastAPI básico
+- [x] Crear archivo main.py
+- [x] Verificar `/docs` está disponible
+- [x] Servidor responde en localhost:8000
+- [x] Primer commit: "chore: initial fastapi setup"
+
+### Sprint 1.1 - Base de Datos
+- [x] Crear archivo database.py
+- [x] Configurar SQLAlchemy
+- [x] Crear archivo models/__init__.py
+- [x] Modelo User creado
+- [x] Modelo Profile creado
+- [x] Modelo Post creado
+- [x] Modelo Follow creado
+- [x] Migración inicial de Alembic
+- [x] Tablas creadas en BD
+- [x] Test de conexión pasando
+- [x] Commit: "feat: database setup and initial models"
+
+### Sprint 1.2 - Autenticación JWT
+- [x] Funciones JWT (create, verify)
+- [x] Función hash de password (bcrypt)
+- [x] Schema LoginRequest
+- [x] Schema RegisterRequest
+- [x] Schema TokenResponse
+- [x] Middleware de autenticación (get_current_user dependency)
+- [x] POST /auth/register endpoint
+- [x] POST /auth/login endpoint
+- [x] POST /auth/refresh endpoint
+- [x] Tests de autenticación (manual)
+- [x] Validaciones funcionando
+- [x] Commit: "feat: implement JWT authentication"
+
+### Sprint 1.2b - OAuth2 Social Login
+- [x] Instalar dependencias OAuth (google-auth, python-jose)
+- [x] Configurar Google OAuth2 credentials (variables en .env)
+- [x] Configurar Apple OAuth credentials (variables en .env)
+- [x] Variables en .env (GOOGLE_CLIENT_ID, APPLE_CLIENT_ID, etc)
+- [x] Modelo SocialAuth (tabla)
+- [x] Schema SocialAuthRequest (genérico)
+- [x] Schema SocialAuthUnlinkRequest
+- [x] POST /auth/social endpoint (genérico para todos los providers)
+- [x] GET /auth/social/providers endpoint
+- [x] GET /auth/social/connections endpoint
+- [x] DELETE /auth/social/unlink endpoint
+- [x] Servicio de verificación Google token (GoogleOAuthProvider)
+- [x] Servicio de verificación Apple token (AppleOAuthProvider)
+- [x] OAuthProviderFactory (Strategy + Factory pattern)
+- [x] Lógica: crear usuario si no existe
+- [x] Lógica: vincular cuenta social
+- [x] Lógica: prevenir duplicados de email
+- [ ] Tests unitarios OAuth
+- [ ] Tests de integración OAuth
+- [x] Documentación de setup OAuth (OAUTH_TESTING.md)
+- [x] Commit: "feat: OAuth2 social login (Google, Apple)"
+
+### Sprint 1.3 - API Usuarios
+- [x] GET /users/{username} endpoint
+- [x] PUT /users/me endpoint (actualizar perfil)
+- [x] GET /users/search endpoint (GET /users/?q=)
+- [x] POST /social/follow/{username} endpoint
+- [x] DELETE /social/follow/{username} endpoint
+- [x] GET /social/followers/{username} endpoint
+- [x] GET /social/following/{username} endpoint
+- [x] Schema UserResponse
+- [x] Schema UserUpdate
+- [x] Tests de usuarios (manual)
+- [x] Validaciones de username/email
+- [x] Commit: "feat: user management endpoints"
+
+### Sprint 1.4 - API Posts
+- [x] POST /posts endpoint (crear)
+- [x] GET /posts/{id} endpoint
+- [ ] PUT /posts/{id} endpoint (editar)
+- [x] DELETE /posts/{id} endpoint (soft delete)
+- [x] POST /posts/repost endpoint (repost/quote tweet)
+- [x] GET /posts/users/{username} endpoint
+- [x] Schema PostCreate
+- [x] Schema PostResponse
+- [x] Contador de likes/replies/reposts (denormalizados)
+- [ ] Parsing de hashtags
+- [ ] Parsing de menciones
+- [x] Tests de posts (manual)
+- [x] Validación de longitud (max 280)
+- [x] Commit: "feat: posts CRUD endpoints"
+
+### Sprint 1.5 - Timeline
+- [x] GET /timeline/home endpoint (Following feed)
+- [x] GET /timeline/user/{username} endpoint
+- [x] GET /timeline/discover endpoint (For You feed)
+- [x] Paginación con page/page_size
+- [x] Ordenamiento por fecha
+- [x] Incluir info de autor
+- [x] Incluir contadores
+- [x] Tests de timeline (manual)
+- [x] Performance optimization (índices en created_at, user_id, etc)
+- [x] Commit: "feat: timeline endpoints with pagination"
+
+### Sprint 1.6 - Testing & Polish
+- [ ] >70% code coverage
+- [ ] Todos los tests pasan
+- [ ] Documentación en Swagger completa
+- [ ] Error handling consistente
+- [ ] Logging implementado
+- [ ] Rate limiting configurado
+- [ ] CORS configurado
+- [ ] Validaciones completas
+- [ ] Commit: "test: comprehensive test suite for phase 1"
+
+---
+
+## 📱 Fase 2: Frontend Base
+
+### Sprint 2.0 - Setup Inicial
+- [x] Crear proyecto Flutter
+- [x] Configurar pubspec.yaml
+- [x] Instalar Riverpod
+- [x] Crear estructura de carpetas
+- [x] Configurar main.dart
+- [x] Primer widget funcional
+- [x] App corre sin errores
+- [x] Hot reload funciona
+- [x] Commit: "chore: initial flutter setup"
+
+### Sprint 2.1 - Configuración Base
+- [x] Crear constants/api_endpoints.dart
+- [x] Crear services/api_service.dart (dio client)
+- [x] Crear core/models (User, Post models)
+- [x] Crear shared/themes (AppTheme)
+- [x] Crear app_routes.dart (go_router)
+- [x] Configurar entorno
+- [x] Conexión a backend verificada
+- [x] Commit: "feat: core services and models setup"
+
+### Sprint 2.2 - Autenticación UI
+- [x] Splash screen
+- [x] Login screen
+- [x] Register screen
+- [x] Validadores de form
+- [x] Auth provider (Riverpod)
+- [x] Almacenamiento de token (secure_storage)
+- [x] Redireccionamiento automático
+- [x] Error handling en auth
+- [ ] Tests de auth UI
+- [x] Commit: "feat: authentication screens and logic"
+
+### Sprint 2.2b - OAuth2 Social Login UI
+- [ ] Instalar google_sign_in package
+- [ ] Instalar sign_in_with_apple package
+- [ ] Configurar Google Sign In (Android)
+- [ ] Configurar Google Sign In (iOS)
+- [ ] Configurar Apple Sign In (iOS)
+- [ ] Botón "Continuar con Google"
+- [ ] Botón "Continuar con Apple"
+- [ ] Diseño de botones según guidelines
+- [ ] GoogleAuthService (obtener token)
+- [ ] AppleAuthService (obtener token)
+- [ ] Enviar token a backend
+- [ ] Manejar respuesta y guardar JWT
+- [ ] Pantalla de vinculación de cuentas
+- [ ] Desvincular cuenta social (settings)
+- [ ] Error handling OAuth
+- [ ] Loading states
+- [ ] Tests de OAuth UI
+- [ ] Commit: "feat: OAuth2 social login UI (Google, Apple)"
+
+### Sprint 2.3 - Timeline Principal
+- [x] Home screen
+- [x] Post card widget
+- [x] Timeline provider (Riverpod)
+- [x] Pull-to-refresh
+- [x] Infinite scroll
+- [x] Avatar de usuario
+- [x] Nombre y username del autor
+- [x] Timestamp formateado
+- [x] Contadores (likes, replies, reposts)
+- [ ] Tests de UI
+- [x] Commit: "feat: home timeline with posts"
+
+### Sprint 2.4 - Crear Posts
+- [x] Post composer screen/dialog
+- [x] Texto input con contador
+- [x] Max 280 caracteres enforced
+- [x] Botón post/envío
+- [x] Loading state
+- [x] Success message
+- [x] Error handling
+- [x] Validaciones
+- [ ] Tests
+- [x] Commit: "feat: post creation feature"
+
+### Sprint 2.5 - Perfil de Usuario
+- [x] Profile screen
+- [x] Header con avatar/banner
+- [x] Bio, ubicación, website
+- [x] Contadores (followers, following, posts)
+- [x] Botón seguir/dejar de seguir
+- [x] Lista de posts del usuario
+- [x] Edit profile screen (propio usuario)
+- [ ] Edición de avatar/banner
+- [ ] Tests
+- [x] Commit: "feat: user profile screens"
+
+### Sprint 2.6 - Navegación & Polish
+- [ ] Bottom navigation bar
+- [x] Tab bar entre pantallas (For You / Following)
+- [x] Backstack funcionando
+- [ ] Deep links (opcional)
+- [ ] Theme switching (light/dark)
+- [ ] Localización (es/en)
+- [x] Error widgets
+- [x] Loading widgets
+- [x] Empty states
+- [x] Commit: "feat: navigation and ui polish"
+
+---
+
+## ❤️ Fase 3: Interacciones
+
+### Sprint 3.0 - Likes (Backend)
+- [x] Modelo Like
+- [x] POST /posts/{id}/like endpoint
+- [x] DELETE /posts/{id}/unlike endpoint
+- [ ] GET /posts/{id}/likes endpoint
+- [x] Actualizar contador en Post
+- [ ] Crear notificación de like
+- [x] Validaciones (no like duplicado)
+- [ ] Tests
+- [x] Commit: "feat: likes backend implementation"
+
+### Sprint 3.1 - Likes (Frontend)
+- [x] Botón like en post card
+- [x] Icono con estado (filled/outlined)
+- [x] Contador actualizado dinámicamente
+- [x] Animación de like
+- [ ] Pantalla de likers
+- [ ] Tests
+- [x] Commit: "feat: likes frontend implementation"
+
+### Sprint 3.2 - Replies (Backend)
+- [x] Modelo Reply (ya existía reply_to_id en Post)
+- [x] POST /posts/{id}/reply endpoint
+- [x] GET /posts/{id}/replies endpoint (hilo)
+- [x] Relación reply_to_id para hilos
+- [ ] Crear notificación de reply
+- [x] Validaciones (parent existe, no deleted, no reply-to-reply)
+- [x] Tests (manual integration tests con curl)
+- [x] Commit: "feat: replies backend (Sprint 3.2)"
+
+### Sprint 3.3 - Replies (Frontend)
+- [x] Botón reply en post
+- [x] Dialog/screen de reply (ReplyDialog)
+- [x] Context del post padre visible
+- [x] Crear reply funciona
+- [x] Ver replies/hilo (PostDetailPage)
+- [x] Thread visualization (lista de replies en detalle)
+- [ ] Tests (deferred - opcional)
+- [x] Commit: "feat: replies frontend (Sprint 3.3)"
+
+### Sprint 3.4 - Reposts (Backend)
+- [ ] Modelo Repost
+- [ ] POST /posts/{id}/repost endpoint
+- [ ] DELETE /posts/{id}/repost endpoint
+- [ ] Validaciones
+- [ ] Notificación de repost
+- [ ] Tests
+- [ ] Commit: "feat: reposts backend"
+
+### Sprint 3.5 - Reposts (Frontend)
+- [ ] Botón repost
+- [ ] Icono con estado
+- [ ] Contador actualizado
+- [ ] Validaciones
+- [ ] Tests
+- [ ] Commit: "feat: reposts frontend"
+
+### Sprint 3.6 - Hashtags & Menciones
+- [ ] Modelo Hashtag
+- [ ] Modelo Mention
+- [ ] Parser de #hashtag en backend
+- [ ] Parser de @mention en backend
+- [ ] Guardar hashtags en BD
+- [ ] Crear menciones en BD
+- [ ] Detectar hashtags en frontend
+- [ ] Colorear hashtags
+- [ ] Detectar menciones en frontend
+- [ ] Colorear menciones
+- [ ] Links funcionales a hashtag/usuario
+- [ ] Tests
+- [ ] Commit: "feat: hashtags and mentions"
+
+### Sprint 3.7 - Notificaciones
+- [ ] Modelo Notification
+- [ ] GET /notifications endpoint
+- [ ] PUT /notifications/{id}/read endpoint
+- [ ] Crear notificaciones automáticamente
+- [ ] Frontend: Notifications screen
+- [ ] Badge con contador
+- [ ] Marcar como leída
+- [ ] Tests
+- [ ] Commit: "feat: notifications system"
+
+### Sprint 3.8 - Testing & Polish
+- [ ] >75% code coverage
+- [ ] Todos los tests pasan
+- [ ] Performance optimization
+- [ ] Error handling mejorado
+- [ ] Commit: "test: comprehensive tests for phase 3"
+
+---
+
+## 🚀 Fase 4: Avanzados
+
+### Sprint 4.0 - Búsqueda Completa
+- [ ] Full-text search en backend (PostgreSQL)
+- [ ] Índices GIN en posts.content
+- [ ] Índices en users para búsqueda
+- [ ] GET /search endpoint (búsqueda global)
+- [ ] GET /search/posts endpoint
+- [ ] GET /search/hashtags endpoint
+- [ ] GET /trending/hashtags endpoint
+- [ ] GET /trending/posts endpoint
+- [ ] Search screen en frontend
+- [ ] Tabs para usuarios/posts/hashtags
+- [ ] Debounce en búsqueda
+- [ ] Historial de búsquedas (local)
+- [ ] Trending section
+- [ ] Tests
+- [ ] Commit: "feat: advanced search functionality"
+
+### Sprint 4.1 - Moderación
+- [ ] Modelo Block
+- [ ] Modelo Mute  
+- [ ] Modelo Report
+- [ ] Modelo ModerationAction
+- [ ] POST /users/{id}/block endpoint
+- [ ] DELETE /users/{id}/block endpoint
+- [ ] GET /users/blocked endpoint
+- [ ] POST /users/{id}/mute endpoint
+- [ ] DELETE /users/{id}/mute endpoint
+- [ ] GET /users/muted endpoint
+- [ ] POST /reports endpoint
+- [ ] GET /reports endpoint (usuario)
+- [ ] GET /moderation/reports endpoint (admin)
+- [ ] PUT /moderation/reports/{id} endpoint (admin)
+- [ ] Filtros en timeline (bloqueados/silenciados)
+- [ ] Frontend: Botón bloquear en perfil
+- [ ] Frontend: Botón silenciar en perfil
+- [ ] Frontend: Lista bloqueados
+- [ ] Frontend: Lista silenciados
+- [ ] Frontend: Reportar post
+- [ ] Frontend: Reportar usuario
+- [ ] Frontend: Mis reportes screen
+- [ ] Frontend: Panel moderación (admin)
+- [ ] Tests de moderación
+- [ ] Commit: "feat: moderation system"
+
+### Sprint 4.2 - Imágenes
+- [ ] Upload endpoint para imágenes
+- [ ] Almacenamiento (local o S3)
+- [ ] Compresión y resizing
+- [ ] Avatar upload
+- [ ] Banner upload
+- [ ] Image picker en Flutter
+- [ ] Preview de imágenes
+- [ ] Manejo de errores
+- [ ] Tests
+- [ ] Commit: "feat: image upload and handling"
+
+### Sprint 4.3 - Caché y Performance
+- [ ] Redis setup (opcional)
+- [ ] Caché de usuarios
+- [ ] Caché de timelines
+- [ ] Invalidación inteligente
+- [ ] Hive caché en Flutter
+- [ ] Optimización de queries
+- [ ] Índices de BD adicionales
+- [ ] Connection pooling
+- [ ] Compression (gzip)
+- [ ] Tests de performance
+- [ ] Commit: "feat: caching and optimization"
+
+### Sprint 4.4 - Escalabilidad
+- [ ] Documentación de arquitectura escalable
+- [ ] Guía de read replicas
+- [ ] Guía de load balancing
+- [ ] Monitoreo de queries lentas
+- [ ] CDN guide para imágenes
+- [ ] Horizontal scaling documentation
+- [ ] Load testing
+- [ ] Stress testing
+- [ ] Performance benchmarks
+- [ ] Commit: "docs: scalability architecture"
+
+### Sprint 4.5 - Validaciones Avanzadas
+- [ ] Dark mode completo
+- [ ] Light mode completo
+- [ ] Tema automático (sistema)
+- [ ] Localización Español
+- [ ] Localización Inglés
+- [ ] Switching de idioma en runtime
+- [ ] Persistence de preferences
+- [ ] Tests
+- [ ] Commit: "feat: themes and internationalization"
+
+### Sprint 4.4 - Validaciones Avanzadas
+- [ ] Prevención de duplicados
+- [ ] Rate limiting completo
+- [ ] Detección de spam
+- [ ] Validación de contenido (palabras)
+- [ ] Tests
+- [ ] Commit: "feat: advanced validations and security"
+
+### Sprint 4.6 - Temas e i18n
+- [ ] Unit tests >80% coverage (backend)
+- [ ] Integration tests (backend)
+- [ ] Widget tests (frontend)
+- [ ] E2E tests (frontend)
+- [ ] Performance tests
+- [ ] Security tests
+- [ ] Commit: "test: comprehensive test suite phase 4"
+
+### Sprint 4.6 - Documentación
+- [ ] Docstrings completos (backend)
+- [ ] Documentación de widgets (frontend)
+- [ ] Setup guide actualizado
+- [ ] API docs en Swagger completos
+- [ ] Contributing guide
+- [ ] Troubleshooting guide
+- [ ] Commit: "docs: complete documentation"
+
+### Sprint 4.7 - Docker & Deployment
+- [ ] Dockerfile para backend
+- [ ] docker-compose.yml funcional
+- [ ] Dockerfile para frontend (opcional)
+- [ ] CI/CD pipeline (GitHub Actions)
+- [ ] Testing automático en CI
+- [ ] Linting automático en CI
+- [ ] Deployment script
+- [ ] Commit: "chore: docker and deployment setup"
+
+### Sprint 4.8 - Testing en Producción
+- [ ] Smoke tests en staging
+- [ ] Load testing
+- [ ] Security audit
+- [ ] Compatibility testing
+- [ ] Commit: "test: production readiness tests"
+
+---
+
+## 🎓 Documentación Completada
+
+- [x] README.md completo
+- [x] ARCHITECTURE.md detallado
+- [x] API.md con todos los endpoints
+- [x] TECHNICAL_DECISIONS.md
+- [x] ARCHITECTURE_DIAGRAMS.md
+- [x] DEVELOPMENT_PLAN.md
+- [x] QUICKSTART.md
+- [x] EXECUTIVE_SUMMARY.md
+- [x] OAUTH_TESTING.md (adicional)
+- [x] Código con docstrings
+- [x] Ejemplos de uso (en documentación)
+
+---
+
+## x] Contraseñas hasheadas (bcrypt)
+- [x] JWT con expiración (access: 60min, refresh: 7 días)
+- [x] CORS configurado y restringido
+- [ ] Rate limiting implementado
+- [x] Input validation (Pydantic)
+- [x] SQL injection protection (ORM - SQLAlchemy)
+- [x] HTTPS ready
+- [x] .env no commiteado (.gitignore)
+- [ ] Tokens almacenados seguramente (Flutter)
+- [x] .env no commiteado
+- [ ] Tokens almacenados seguramente (Flutter)
+- [ ] No secrets en código
+- [ ] HTTPS en producción
+- [ ] Headers de seguridad
+
+---
+
+## ✅ Quality Assurance
+
+- [ ] Code coverage >75%
+- [ ] 0 linting warnings
+- [ ] Type hints completos
+- [ ] Tests pasan localmente
+- [ ] Tests pasan en CI/CD
+- [ ] Performance acceptable
+- [ ] Memory leaks: none
+- [ ] No deprecated APIs
+- [ ] Accessibility checks (Flutter)
+- [ ] Cross-browser compatible (API)
+
+---
+
+## 🚀 Pre-Launch Checklist
+
+### Backend
+- [ ] Base de datos en producción
+- [ ] Secrets configurados en producción
+- [ ] Logs centralizados
+- [ ] Backups automáticos
+- [ ] Monitoring activo
+- [ ] Alertas configuradas
+- [ ] Health checks OK
+- [ ] Performance acceptable
+
+### Frontend
+- [ ] App funciona en varios dispositivos
+- [ ] Versión mínima de Android: 5.0+
+- [ ] Versión mínima de iOS: 11.0+
+- [ ] Performance aceptable
+- [ ] Offline mode funciona (si es necesario)
+- [ ] Notificaciones push working (si es necesario)
+- [ ] App icon y splash screen
+- [ ] Permissions bien manejados
+
+### General
+- [ ] Documentación actualizada
+- [ ] Changelog completado
+- [ ] License incluida
+- [ ] Contributing guide
+- [ ] Code of conduct (opcional)
+- [ ] Privacy policy
+- [ ] Terms of service
+
+---
+
+## 📊 Métricas Finales
+
+### Backend
+- [ ] Response time < 200ms
+- [ ] Uptime > 99%
+- [ ] CPU usage < 70%
+- [ ] Memory usage < 500MB
+- [ ] DB queries optimizadas
+- [ ] 0 errors en logs
+
+### Frontend
+- [ ] App size < 100MB
+- [ ] Launch time < 3s
+- [ ] 60 FPS en scrolling
+- [ ] 0 memory leaks
+- [ ] Battery impact minimal
+- [ ] Storage usage < 50MB
+
+---
+
+## 🎉 Launch Readiness
+
+- [ ] Todos los checklists completados
+- [ ] Último testing realizado
+- [ ] Documentación lista
+- [ ] Team entrenado
+- [ ] Support plan en lugar
+- [ ] Monitoring activo
+- [ ] Rollback plan preparado
+- [ ] Release notes escritos
+
+---
+
+**Versión**: 1.0  
+**Última actualización**: Enero 2026  
+**Estado**: Listo para usar como guía de desarrollo
