@@ -3,6 +3,7 @@ Post service layer
 """
 import json
 import logging
+import uuid
 from sqlalchemy.orm import Session
 from sqlalchemy import and_, or_
 
@@ -75,7 +76,11 @@ class PostService:
     @staticmethod
     def get_post_by_id(db: Session, post_id: str) -> Post | None:
         """Get post by ID (including deleted posts)"""
-        return db.query(Post).filter(Post.id == post_id).first()
+        try:
+            post_uuid = uuid.UUID(post_id)
+        except (ValueError, AttributeError):
+            return None
+        return db.query(Post).filter(Post.id == post_uuid).first()
     
     @staticmethod
     def get_post_with_author(db: Session, post_id: str) -> tuple[Post | None, User | None, Profile | None]:
@@ -85,12 +90,17 @@ class PostService:
         Returns:
             Tuple of (Post, User, Profile) or (None, None, None)
         """
+        try:
+            post_uuid = uuid.UUID(post_id)
+        except (ValueError, AttributeError):
+            return None, None, None
+            
         result = db.query(Post, User, Profile).join(
             User, Post.user_id == User.id
         ).join(
             Profile, User.id == Profile.user_id
         ).filter(
-            Post.id == post_id,
+            Post.id == post_uuid,
             Post.is_deleted == False
         ).first()
         

@@ -1,6 +1,7 @@
 """
 Follow service layer
 """
+import uuid
 from sqlalchemy.orm import Session
 from sqlalchemy import and_, or_, exists
 
@@ -17,12 +18,18 @@ class FollowService:
         
         Args:
             db: Database session
-            follower_id: ID of user doing the following
+            follower_id: ID of user doing the following (as string)
             followed_username: Username to follow
             
         Returns:
             Tuple of (success: bool, message: str)
         """
+        # Convert follower_id to UUID
+        try:
+            follower_uuid = uuid.UUID(follower_id)
+        except (ValueError, AttributeError):
+            return False, "Invalid user ID"
+        
         # Get followed user
         followed_user = db.query(User).filter(User.username == followed_username).first()
         
@@ -33,12 +40,12 @@ class FollowService:
             return False, "User is not active"
         
         # Can't follow yourself
-        if str(followed_user.id) == follower_id:
+        if followed_user.id == follower_uuid:
             return False, "You cannot follow yourself"
         
         # Check if already following
         existing = db.query(Follow).filter(
-            Follow.follower_id == follower_id,
+            Follow.follower_id == follower_uuid,
             Follow.followed_id == followed_user.id
         ).first()
         
@@ -47,13 +54,13 @@ class FollowService:
         
         # Create follow relationship
         follow = Follow(
-            follower_id=follower_id,
+            follower_id=follower_uuid,
             followed_id=followed_user.id
         )
         db.add(follow)
         
         # Update counters
-        follower_profile = db.query(Profile).filter(Profile.user_id == follower_id).first()
+        follower_profile = db.query(Profile).filter(Profile.user_id == follower_uuid).first()
         followed_profile = db.query(Profile).filter(Profile.user_id == followed_user.id).first()
         
         if follower_profile:
@@ -71,12 +78,18 @@ class FollowService:
         
         Args:
             db: Database session
-            follower_id: ID of user doing the unfollowing
+            follower_id: ID of user doing the unfollowing (as string)
             followed_username: Username to unfollow
             
         Returns:
             Tuple of (success: bool, message: str)
         """
+        # Convert follower_id to UUID
+        try:
+            follower_uuid = uuid.UUID(follower_id)
+        except (ValueError, AttributeError):
+            return False, "Invalid user ID"
+        
         # Get followed user
         followed_user = db.query(User).filter(User.username == followed_username).first()
         
@@ -85,7 +98,7 @@ class FollowService:
         
         # Check if following
         follow = db.query(Follow).filter(
-            Follow.follower_id == follower_id,
+            Follow.follower_id == follower_uuid,
             Follow.followed_id == followed_user.id
         ).first()
         
@@ -96,7 +109,7 @@ class FollowService:
         db.delete(follow)
         
         # Update counters
-        follower_profile = db.query(Profile).filter(Profile.user_id == follower_id).first()
+        follower_profile = db.query(Profile).filter(Profile.user_id == follower_uuid).first()
         followed_profile = db.query(Profile).filter(Profile.user_id == followed_user.id).first()
         
         if follower_profile and follower_profile.following_count > 0:
@@ -110,10 +123,16 @@ class FollowService:
     @staticmethod
     def is_following(db: Session, follower_id: str, followed_id: str) -> bool:
         """Check if user is following another user"""
+        try:
+            follower_uuid = uuid.UUID(follower_id)
+            followed_uuid = uuid.UUID(followed_id)
+        except (ValueError, AttributeError):
+            return False
+            
         return db.query(exists().where(
             and_(
-                Follow.follower_id == follower_id,
-                Follow.followed_id == followed_id
+                Follow.follower_id == follower_uuid,
+                Follow.followed_id == followed_uuid
             )
         )).scalar()
     

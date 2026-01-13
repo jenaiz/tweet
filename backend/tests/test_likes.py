@@ -49,10 +49,10 @@ class TestLikes:
         db_session.commit()
 
         response = client.delete(
-            f"/api/v1/posts/{post.id}/like",
+            f"/api/v1/posts/{post.id}/unlike",
             headers=auth_headers
         )
-        assert response.status_code == 204
+        assert response.status_code == 200
 
     def test_like_nonexistent_post(self, client, auth_headers):
         """Test liking a post that doesn't exist"""

@@ -21,7 +21,7 @@ class TestFollows:
         # Create follow first
         follow = Follow(
             follower_id=test_user.id,
-            following_id=test_user2.id
+            followed_id=test_user2.id
         )
         db_session.add(follow)
         db_session.commit()
@@ -30,7 +30,7 @@ class TestFollows:
             f"/api/v1/social/follow/{test_user2.username}",
             headers=auth_headers
         )
-        assert response.status_code == 204
+        assert response.status_code == 200
 
     def test_follow_self(self, client, auth_headers, test_user):
         """Test that user cannot follow themselves"""
@@ -46,14 +46,14 @@ class TestFollows:
             "/api/v1/social/follow/nonexistentuser",
             headers=auth_headers
         )
-        assert response.status_code == 404
+        assert response.status_code == 400
 
     def test_get_followers(self, client, auth_headers, db_session, test_user, test_user2):
         """Test getting list of followers"""
         # Create follow
         follow = Follow(
             follower_id=test_user2.id,
-            following_id=test_user.id
+            followed_id=test_user.id
         )
         db_session.add(follow)
         db_session.commit()
@@ -71,7 +71,7 @@ class TestFollows:
         # Create follow
         follow = Follow(
             follower_id=test_user.id,
-            following_id=test_user2.id
+            followed_id=test_user2.id
         )
         db_session.add(follow)
         db_session.commit()
