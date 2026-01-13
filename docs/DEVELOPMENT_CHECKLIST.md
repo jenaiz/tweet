@@ -378,16 +378,31 @@
 - [ ] Tests (pendiente)
 - [x] Commit: "feat: hashtags and mentions"
 
-### Sprint 3.7 - Notificaciones
-- [ ] Modelo Notification
-- [ ] GET /notifications endpoint
-- [ ] PUT /notifications/{id}/read endpoint
-- [ ] Crear notificaciones automáticamente
-- [ ] Frontend: Notifications screen
-- [ ] Badge con contador
-- [ ] Marcar como leída
-- [ ] Tests
-- [ ] Commit: "feat: notifications system"
+### Sprint 3.7 - Notificaciones ✅
+- [x] Modelo Notification (backend)
+- [x] Migración Alembic para tabla notifications
+- [x] NotificationService con funciones CRUD
+- [x] GET /notifications endpoint (con filtros)
+- [x] PUT /notifications/{id}/read endpoint
+- [x] POST /notifications/read-all endpoint
+- [x] GET /notifications/stats endpoint
+- [x] DELETE /notifications/{id} endpoint
+- [x] Crear notificaciones automáticamente en:
+  - [x] like_service (cuando alguien da like a tu post)
+  - [x] follow_service (cuando alguien te sigue)
+  - [x] post_service (respuestas y menciones)
+- [x] Protección contra self-notifications
+- [x] Frontend: NotificationModel
+- [x] Frontend: NotificationService
+- [x] Frontend: NotificationsProvider (Riverpod)
+- [x] Frontend: NotificationsPage con UI completa
+- [x] Badge con contador de no leídas en AppBar
+- [x] Marcar como leída al hacer tap
+- [x] Swipe-to-delete en notificaciones
+- [x] Navegación a contenido relacionado
+- [x] Pull-to-refresh e infinite scroll
+- [x] Commit backend: "feat: Sprint 3.7 - Backend notifications system" (ed66fef)
+- [x] Commit frontend: "feat: Sprint 3.7 - Frontend notifications system" (2e03472)
 
 ### Sprint 3.8 - Testing & Polish
 - [ ] >75% code coverage
