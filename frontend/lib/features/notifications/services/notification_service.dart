@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
-import 'package:tweet/core/models/notification_model.dart';
-import 'package:tweet/core/services/api_service.dart';
+import 'package:twitter_clone/core/models/notification_model.dart';
+import 'package:twitter_clone/core/services/api_service.dart';
 
 class NotificationService {
   final ApiService _apiService;

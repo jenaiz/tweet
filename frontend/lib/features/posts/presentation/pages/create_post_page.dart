@@ -95,7 +95,7 @@ class _CreatePostPageState extends ConsumerState<CreatePostPage> {
                 backgroundColor: const Color(0xFF1DA1F2),
                 disabledBackgroundColor: const Color(
                   0xFF1DA1F2,
-                ).withOpacity(0.5),
+                ).withValues(alpha: 0.5),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20),
                 ),

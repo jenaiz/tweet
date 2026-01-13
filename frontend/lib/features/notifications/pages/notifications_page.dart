@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:tweet/core/models/notification_model.dart';
-import 'package:tweet/features/notifications/providers/notifications_provider.dart';
+import 'package:twitter_clone/core/models/notification_model.dart';
+import 'package:twitter_clone/features/notifications/providers/notifications_provider.dart';
 import 'package:timeago/timeago.dart' as timeago;
 
 class NotificationsPage extends ConsumerStatefulWidget {
@@ -175,7 +175,9 @@ class _NotificationTile extends ConsumerWidget {
       child: InkWell(
         onTap: onTap,
         child: Container(
-          color: notification.isRead ? null : Colors.blue.withOpacity(0.05),
+          color: notification.isRead
+              ? null
+              : Colors.blue.withValues(alpha: 0.05),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -252,7 +254,7 @@ class _NotificationTile extends ConsumerWidget {
     // Fallback to icon based on notification type
     return CircleAvatar(
       radius: 20,
-      backgroundColor: _getTypeColor().withOpacity(0.2),
+      backgroundColor: _getTypeColor().withValues(alpha: 0.2),
       child: Text(notification.type.icon, style: const TextStyle(fontSize: 18)),
     );
   }

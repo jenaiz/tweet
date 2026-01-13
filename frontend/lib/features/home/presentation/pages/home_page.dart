@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -17,6 +18,7 @@ class HomePage extends ConsumerStatefulWidget {
 class _HomePageState extends ConsumerState<HomePage>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  Timer? _notificationPollTimer;
 
   @override
   void initState() {
@@ -26,11 +28,18 @@ class _HomePageState extends ConsumerState<HomePage>
     Future.microtask(
       () => ref.read(notificationsProvider.notifier).updateUnreadCount(),
     );
+    // Poll for new notifications every 15 seconds
+    _notificationPollTimer = Timer.periodic(const Duration(seconds: 15), (_) {
+      if (mounted) {
+        ref.read(notificationsProvider.notifier).updateUnreadCount();
+      }
+    });
   }
 
   @override
   void dispose() {
     _tabController.dispose();
+    _notificationPollTimer?.cancel();
     super.dispose();
   }
 
@@ -284,10 +293,7 @@ class _HomePageState extends ConsumerState<HomePage>
                 color: Colors.red,
                 shape: BoxShape.circle,
               ),
-              constraints: const BoxConstraints(
-                minWidth: 18,
-                minHeight: 18,
-              ),
+              constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
               child: Text(
                 unreadCount > 99 ? '99+' : unreadCount.toString(),
                 style: const TextStyle(

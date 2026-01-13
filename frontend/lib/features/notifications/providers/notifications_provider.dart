@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:tweet/core/models/notification_model.dart';
-import 'package:tweet/core/providers/api_provider.dart';
-import 'package:tweet/features/notifications/services/notification_service.dart';
+import 'package:twitter_clone/core/models/notification_model.dart';
+import 'package:twitter_clone/features/notifications/services/notification_service.dart';
+import 'package:twitter_clone/core/services/api_service.dart';
 
 final notificationServiceProvider = Provider<NotificationService>((ref) {
-  final apiService = ref.watch(apiServiceProvider);
+  final apiService = ApiService();
   return NotificationService(apiService);
 });
 
@@ -40,11 +40,15 @@ class NotificationsState {
   }
 }
 
-class NotificationsNotifier extends StateNotifier<NotificationsState> {
-  final NotificationService _notificationService;
+class NotificationsNotifier extends Notifier<NotificationsState> {
+  final NotificationService _notificationService = NotificationService(
+    ApiService(),
+  );
 
-  NotificationsNotifier(this._notificationService)
-    : super(NotificationsState());
+  @override
+  NotificationsState build() {
+    return NotificationsState();
+  }
 
   Future<void> loadNotifications({bool refresh = false}) async {
     if (state.isLoading) return;
@@ -155,7 +159,6 @@ class NotificationsNotifier extends StateNotifier<NotificationsState> {
 }
 
 final notificationsProvider =
-    StateNotifierProvider<NotificationsNotifier, NotificationsState>((ref) {
-      final notificationService = ref.watch(notificationServiceProvider);
-      return NotificationsNotifier(notificationService);
-    });
+    NotifierProvider<NotificationsNotifier, NotificationsState>(
+      NotificationsNotifier.new,
+    );
