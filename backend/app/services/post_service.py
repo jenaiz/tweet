@@ -167,15 +167,21 @@ class PostService:
         
         Args:
             db: Database session
-            post_id: Post ID to delete
-            user_id: User ID (must be post author)
+            post_id: Post ID to delete (as string)
+            user_id: User ID (must be post author, as string)
             
         Returns:
             True if deleted, False if not found or unauthorized
         """
+        try:
+            post_uuid = uuid.UUID(post_id)
+            user_uuid = uuid.UUID(user_id)
+        except (ValueError, AttributeError):
+            return False
+            
         post = db.query(Post).filter(
-            Post.id == post_id,
-            Post.user_id == user_id,
+            Post.id == post_uuid,
+            Post.user_id == user_uuid,
             Post.is_deleted == False
         ).first()
         
@@ -185,7 +191,7 @@ class PostService:
         post.is_deleted = True
         
         # Update user's posts count
-        profile = db.query(Profile).filter(Profile.user_id == user_id).first()
+        profile = db.query(Profile).filter(Profile.user_id == user_uuid).first()
         if profile and profile.posts_count > 0:
             profile.posts_count -= 1
         
