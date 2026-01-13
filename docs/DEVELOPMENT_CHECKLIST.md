@@ -322,21 +322,21 @@
 - [x] Commit: "feat: replies frontend (Sprint 3.3)"
 
 ### Sprint 3.4 - Reposts (Backend)
-- [ ] Modelo Repost
-- [ ] POST /posts/{id}/repost endpoint
-- [ ] DELETE /posts/{id}/repost endpoint
-- [ ] Validaciones
+- [x] Modelo Repost (usa repost_of_id en Post)
+- [x] POST /posts/{id}/repost endpoint
+- [x] DELETE /posts/{id}/repost endpoint
+- [x] Validaciones (post existe, no repost de propio post, no duplicados)
 - [ ] Notificación de repost
-- [ ] Tests
-- [ ] Commit: "feat: reposts backend"
+- [x] Tests (manual integration tests)
+- [x] Commit: "feat: reposts backend (Sprint 3.4)"
 
 ### Sprint 3.5 - Reposts (Frontend)
-- [ ] Botón repost
-- [ ] Icono con estado
-- [ ] Contador actualizado
-- [ ] Validaciones
+- [x] Botón repost en PostCard
+- [x] RepostService y RepostProvider
+- [x] Contador actualizado optimísticamente
+- [x] Validaciones
 - [ ] Tests
-- [ ] Commit: "feat: reposts frontend"
+- [x] Commit: "feat: reposts frontend (Sprint 3.5)"
 
 ### Sprint 3.6 - Hashtags & Menciones
 - [ ] Modelo Hashtag
