@@ -61,6 +61,7 @@ class PostService:
         )
         
         db.add(post)
+        db.flush()  # Flush to get the post ID before creating associations
         
         # If it's a reply, increment reply counter on parent post
         if reply_uuid:
