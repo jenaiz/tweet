@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import '../../../core/models/post_model.dart';
+import '../../../widgets/rich_text_post.dart';
 import '../../posts/providers/like_provider.dart';
 import '../../posts/providers/repost_provider.dart';
 import '../../posts/presentation/dialogs/reply_dialog.dart';
@@ -118,11 +119,19 @@ class PostCard extends ConsumerWidget {
                       const SizedBox(height: 4),
 
                       // Content (show original content if repost)
-                      Text(
-                        (isRepost && post.repostedPost != null)
+                      RichTextPost(
+                        text: (isRepost && post.repostedPost != null)
                             ? post.repostedPost!.content
                             : post.content,
-                        style: const TextStyle(fontSize: 15, height: 1.4),
+                        defaultStyle: const TextStyle(fontSize: 15, height: 1.4),
+                        onHashtagTap: (tag) {
+                          // TODO: Navigate to hashtag page
+                          print('Hashtag tapped: #$tag');
+                        },
+                        onMentionTap: (username) {
+                          // Navigate to user profile
+                          context.push('/profile/$username');
+                        },
                       ),
 
                       // Media (show original media if repost)
