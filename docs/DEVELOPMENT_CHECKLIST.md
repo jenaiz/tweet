@@ -362,20 +362,20 @@
 - [ ] Tests
 - [x] Commit: "feat: reposts frontend with Twitter-style display (Sprint 3.5)"
 
-### Sprint 3.6 - Hashtags & Menciones
-- [ ] Modelo Hashtag
-- [ ] Modelo Mention
-- [ ] Parser de #hashtag en backend
-- [ ] Parser de @mention en backend
-- [ ] Guardar hashtags en BD
-- [ ] Crear menciones en BD
-- [ ] Detectar hashtags en frontend
-- [ ] Colorear hashtags
-- [ ] Detectar menciones en frontend
-- [ ] Colorear menciones
-- [ ] Links funcionales a hashtag/usuario
-- [ ] Tests
-- [ ] Commit: "feat: hashtags and mentions"
+### Sprint 3.6 - Hashtags & Menciones ✅
+- [x] Modelo Hashtag
+- [x] Modelo Mention (PostHashtag association)
+- [x] Parser de #hashtag en backend (text_parser.py)
+- [x] Parser de @mention en backend (text_parser.py)
+- [x] Guardar hashtags en BD (auto en create_post)
+- [x] Crear menciones en BD (auto en create_post)
+- [x] Detectar hashtags en frontend (RichTextPost widget)
+- [x] Colorear hashtags (azul, clickeable)
+- [x] Detectar menciones en frontend (RichTextPost widget)
+- [x] Colorear menciones (azul, clickeable)
+- [x] Links funcionales a hashtag/usuario (menciones → profile)
+- [ ] Tests (pendiente)
+- [x] Commit: "feat: hashtags and mentions"
 
 ### Sprint 3.7 - Notificaciones
 - [ ] Modelo Notification

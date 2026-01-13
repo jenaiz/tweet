@@ -1,11 +1,18 @@
-¡Hemos completado la funcionalidad core del backend! El siguiente paso podría ser implementar likes, notificaciones o comenzar con el frontend Flutter.
+¡Sprint 3.6 completado! Hashtags y menciones funcionando en backend y frontend.
 ----
 🎯 Próximos pasos sugeridos:
-Likes System (Sprint 3.0-3.1)
-Tests automatizados (Sprint 1.6)
-Frontend Flutter (Fase 2)
-Rate limiting y validaciones avanzadas
-El backend core está funcionando al 100% y listo para conectar con Flutter! 🚀
+Sprint 3.7 - Notificaciones
+Rate limiting (Sprint 1.6 pendiente)
+Búsqueda de usuarios y posts
+Upload de imágenes
+El sistema de hashtags y menciones está funcionando! 🚀
+
+✅ Completado Sprint 3.6:
+- Backend: modelos Hashtag, Mention, PostHashtag
+- Backend: parser de #hashtags y @menciones automático
+- Backend: endpoints /search/hashtags, /search/trending
+- Frontend: RichTextPost widget con texto clickeable
+- Frontend: navegación a perfiles desde menciones
 
 ----
 
