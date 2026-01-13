@@ -85,3 +85,54 @@ async def get_current_active_user(
     This is kept for semantic clarity when protecting routes
     """
     return current_user
+
+
+async def get_current_user_optional(
+    db: Session = Depends(get_db),
+    credentials: HTTPAuthorizationCredentials | None = Depends(HTTPBearer(auto_error=False))
+) -> User | None:
+    """
+    Get current user if authenticated, otherwise return None
+    
+    This is useful for endpoints that work differently for authenticated vs anonymous users,
+    like showing whether the current user liked a post.
+    
+    Args:
+        credentials: Optional bearer token
+        db: Database session
+        
+    Returns:
+        Current user if authenticated, None otherwise
+    """
+    if not credentials:
+        return None
+    
+    try:
+        # Decode token
+        token = credentials.credentials
+        payload = decode_token(token)
+        
+        # Verify it's an access token
+        if payload.get("type") != "access":
+            return None
+        
+        # Get user ID from token
+        user_id_str: str = payload.get("sub")
+        if user_id_str is None:
+            return None
+        
+        # Convert string to UUID
+        try:
+            user_id = uuid.UUID(user_id_str)
+        except (ValueError, AttributeError):
+            return None
+            
+    except JWTError:
+        return None
+    
+    # Get user from database
+    user = db.query(User).filter(User.id == user_id).first()
+    if user is None or not user.is_active:
+        return None
+    
+    return user

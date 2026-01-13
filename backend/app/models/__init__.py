@@ -7,5 +7,8 @@ from app.models.social_auth import SocialAuth
 from app.models.post import Post
 from app.models.follow import Follow
 from app.models.like import Like
+from app.models.hashtag import Hashtag
+from app.models.post_hashtag import PostHashtag
+from app.models.mention import Mention
 
-__all__ = ["User", "Profile", "SocialAuth", "Post", "Follow", "Like"]
+__all__ = ["User", "Profile", "SocialAuth", "Post", "Follow", "Like", "Hashtag", "PostHashtag", "Mention"]

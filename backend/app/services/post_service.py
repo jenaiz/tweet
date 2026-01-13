@@ -7,7 +7,8 @@ import uuid
 from sqlalchemy.orm import Session
 from sqlalchemy import and_, or_
 
-from app.models import Post, User, Profile
+from app.models import Post, User, Profile, Hashtag, PostHashtag, Mention
+from app.utils.text_parser import extract_hashtags, extract_mentions
 
 logger = logging.getLogger(__name__)
 
@@ -74,10 +75,37 @@ class PostService:
             profile.posts_count += 1
             logger.debug(f"Incremented posts count for user {user_id}")
         
+        # Extract and save hashtags
+        hashtags = extract_hashtags(content)
+        logger.debug(f"Extracted {len(hashtags)} hashtags: {hashtags}")
+        for tag in hashtags:
+            # Get or create hashtag
+            hashtag = db.query(Hashtag).filter(Hashtag.tag == tag).first()
+            if not hashtag:
+                hashtag = Hashtag(tag=tag, usage_count=1)
+                db.add(hashtag)
+                db.flush()  # Get the ID without committing
+            else:
+                hashtag.usage_count += 1
+            
+            # Create association
+            post_hashtag = PostHashtag(post_id=post.id, hashtag_id=hashtag.id)
+            db.add(post_hashtag)
+        
+        # Extract and save mentions
+        mentions = extract_mentions(content)
+        for username in mentions:
+            # Find user by username
+            mentioned_user = db.query(User).filter(User.username == username).first()
+            if mentioned_user:
+                mention = Mention(post_id=post.id, mentioned_user_id=mentioned_user.id)
+                db.add(mention)
+                logger.debug(f"Created mention for user @{username}")
+        
         db.commit()
         db.refresh(post)
         
-        logger.info(f"Post created successfully: {post.id}")
+        logger.info(f"Post created successfully: {post.id}, hashtags: {len(hashtags)}, mentions: {len(mentions)}")
         return post
     
     @staticmethod
