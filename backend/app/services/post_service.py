@@ -42,27 +42,34 @@ class PostService:
             "is_reply": bool(reply_to_id)
         })
         
+        # Convert string IDs to UUID
+        try:
+            user_uuid = uuid.UUID(user_id)
+            reply_uuid = uuid.UUID(reply_to_id) if reply_to_id else None
+        except (ValueError, AttributeError):
+            raise ValueError("Invalid UUID format")
+        
         # Serialize media URLs to JSON
         media_json = json.dumps(media_urls) if media_urls else None
         
         post = Post(
-            user_id=user_id,
+            user_id=user_uuid,
             content=content,
             media_urls=media_json,
-            reply_to_id=reply_to_id
+            reply_to_id=reply_uuid
         )
         
         db.add(post)
         
         # If it's a reply, increment reply counter on parent post
-        if reply_to_id:
-            parent_post = db.query(Post).filter(Post.id == reply_to_id).first()
+        if reply_uuid:
+            parent_post = db.query(Post).filter(Post.id == reply_uuid).first()
             if parent_post:
                 parent_post.replies_count += 1
                 logger.debug(f"Incremented reply count for post {reply_to_id}")
         
         # Update user's posts count
-        profile = db.query(Profile).filter(Profile.user_id == user_id).first()
+        profile = db.query(Profile).filter(Profile.user_id == user_uuid).first()
         if profile:
             profile.posts_count += 1
             logger.debug(f"Incremented posts count for user {user_id}")
@@ -171,22 +178,31 @@ class PostService:
             user_id: User ID (must be post author, as string)
             
         Returns:
-            True if deleted, False if not found or unauthorized
+            True if deleted
+            
+        Raises:
+            ValueError: If invalid UUID format
+            PermissionError: If user doesn't own the post
+            LookupError: If post not found
         """
         try:
             post_uuid = uuid.UUID(post_id)
             user_uuid = uuid.UUID(user_id)
         except (ValueError, AttributeError):
-            return False
-            
+            raise ValueError("Invalid UUID format")
+        
+        # First check if post exists
         post = db.query(Post).filter(
             Post.id == post_uuid,
-            Post.user_id == user_uuid,
             Post.is_deleted == False
         ).first()
         
         if not post:
-            return False
+            raise LookupError("Post not found")
+        
+        # Check if user owns the post
+        if post.user_id != user_uuid:
+            raise PermissionError("You don't have permission to delete this post")
         
         post.is_deleted = True
         
@@ -217,9 +233,16 @@ class PostService:
         """
         from app.models import Profile
         
+        # Convert string IDs to UUID
+        try:
+            user_uuid = uuid.UUID(user_id)
+            original_post_uuid = uuid.UUID(original_post_id)
+        except (ValueError, AttributeError):
+            raise ValueError("Invalid UUID format")
+        
         # Verify original post exists
         original_post = db.query(Post).filter(
-            Post.id == original_post_id,
+            Post.id == original_post_uuid,
             Post.is_deleted == False
         ).first()
         
@@ -227,16 +250,16 @@ class PostService:
             raise ValueError("Original post not found")
         
         # If the post to repost is itself a repost, use the actual original
-        target_post_id = original_post_id
+        target_post_uuid = original_post_uuid
         if original_post.repost_of_id:
-            target_post_id = str(original_post.repost_of_id)
+            target_post_uuid = original_post.repost_of_id
         
         # Create repost - reference original post via repost_of_id
         # Content is empty for pure reposts (no quote tweet)
         repost = Post(
-            user_id=user_id,
+            user_id=user_uuid,
             content="",  # Empty content for pure repost
-            repost_of_id=target_post_id
+            repost_of_id=target_post_uuid
         )
         
         db.add(repost)
@@ -245,7 +268,7 @@ class PostService:
         original_post.reposts_count += 1
         
         # Update user's posts count
-        profile = db.query(Profile).filter(Profile.user_id == user_id).first()
+        profile = db.query(Profile).filter(Profile.user_id == user_uuid).first()
         if profile:
             profile.posts_count += 1
         
@@ -272,13 +295,19 @@ class PostService:
         Returns:
             Tuple of (list of (Post, User, Profile) tuples, total_count)
         """
+        # Convert post_id to UUID
+        try:
+            post_uuid = uuid.UUID(post_id)
+        except (ValueError, AttributeError):
+            return [], 0
+        
         # Build query for replies
         query = db.query(Post, User, Profile).join(
             User, Post.user_id == User.id
         ).join(
             Profile, User.id == Profile.user_id
         ).filter(
-            Post.reply_to_id == post_id,
+            Post.reply_to_id == post_uuid,
             Post.is_deleted == False
         )
         
@@ -305,8 +334,15 @@ class PostService:
         """
         from app.models import Profile
         
+        # Convert string IDs to UUID
+        try:
+            repost_uuid = uuid.UUID(repost_id)
+            original_post_uuid = uuid.UUID(original_post_id)
+        except (ValueError, AttributeError):
+            return
+        
         # Get repost
-        repost = db.query(Post).filter(Post.id == repost_id).first()
+        repost = db.query(Post).filter(Post.id == repost_uuid).first()
         if not repost:
             return
         
@@ -314,7 +350,7 @@ class PostService:
         repost.is_deleted = True
         
         # Decrement reposts count on original post
-        original_post = db.query(Post).filter(Post.id == original_post_id).first()
+        original_post = db.query(Post).filter(Post.id == original_post_uuid).first()
         if original_post and original_post.reposts_count > 0:
             original_post.reposts_count -= 1
         

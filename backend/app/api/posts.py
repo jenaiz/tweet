@@ -155,12 +155,22 @@ async def delete_post(
     
     Only the post author can delete their own posts.
     """
-    deleted = PostService.delete_post(db, post_id, str(current_user.id))
-    
-    if not deleted:
+    try:
+        PostService.delete_post(db, post_id, str(current_user.id))
+    except LookupError:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Post not found or you don't have permission to delete it"
+            detail="Post not found"
+        )
+    except PermissionError:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You don't have permission to delete this post"
+        )
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid post ID format"
         )
     
     return None
@@ -421,26 +431,29 @@ async def repost(
             detail="Post not found"
         )
     
-    # If the post to repost is itself a repost, get the actual original post
-    target_post_id = post_id
-    if original_post.repost_of_id:
-        # This is a repost of a repost - use the original post instead
-        target_post_id = str(original_post.repost_of_id)
-        actual_original = PostService.get_post_by_id(db, target_post_id)
-        if actual_original and not actual_original.is_deleted:
-            original_post = actual_original
-    
-    # Check if user is trying to repost their own post
+    # Check if user is trying to repost their own post (check BEFORE resolving chain)
     if str(original_post.user_id) == str(current_user.id):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Cannot repost your own post"
         )
     
-    # Check if user has already reposted this post
+    # If the post to repost is itself a repost, get the actual original post
+    # This ensures all reposts in a chain point to the same original
+    target_post_id = post_id
+    target_post = original_post
+    if original_post.repost_of_id:
+        # This is a repost of a repost - use the original post instead
+        target_post_id = str(original_post.repost_of_id)
+        actual_original = PostService.get_post_by_id(db, target_post_id)
+        if actual_original and not actual_original.is_deleted:
+            target_post = actual_original
+            target_post_id = str(actual_original.id)
+    
+    # Check if user has already reposted this specific original post
     existing_repost = db.query(Post).filter(
         Post.user_id == current_user.id,
-        Post.repost_of_id == original_post.id,
+        Post.repost_of_id == target_post.id,
         Post.is_deleted == False
     ).first()
     

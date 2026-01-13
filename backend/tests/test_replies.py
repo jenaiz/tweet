@@ -138,7 +138,7 @@ class TestReplies:
             json={"content": "Unauthorized reply"}
         )
         
-        assert response.status_code == 403
+        assert response.status_code == 401  # 401 Unauthorized (not authenticated)
     
     def test_get_post_replies_success(self, client, auth_headers, db_session, test_user):
         """Test getting replies to a post"""
