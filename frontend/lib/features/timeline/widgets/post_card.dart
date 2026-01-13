@@ -123,10 +123,13 @@ class PostCard extends ConsumerWidget {
                         text: (isRepost && post.repostedPost != null)
                             ? post.repostedPost!.content
                             : post.content,
-                        defaultStyle: const TextStyle(fontSize: 15, height: 1.4),
+                        defaultStyle: const TextStyle(
+                          fontSize: 15,
+                          height: 1.4,
+                        ),
                         onHashtagTap: (tag) {
-                          // TODO: Navigate to hashtag page
-                          print('Hashtag tapped: #$tag');
+                          // Navigate to hashtag page
+                          context.push('/hashtag/$tag');
                         },
                         onMentionTap: (username) {
                           // Navigate to user profile

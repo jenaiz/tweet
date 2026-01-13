@@ -6,6 +6,7 @@ import 'features/auth/presentation/pages/register_page.dart';
 import 'features/home/presentation/pages/home_page.dart';
 import 'features/posts/presentation/pages/create_post_page.dart';
 import 'features/user/presentation/pages/user_profile_page.dart';
+import 'features/search/presentation/pages/hashtag_page.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
@@ -27,6 +28,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) {
           final username = state.pathParameters['username']!;
           return UserProfilePage(username: username);
+        },
+      ),
+      GoRoute(
+        path: '/hashtag/:tag',
+        builder: (context, state) {
+          final tag = state.pathParameters['tag']!;
+          return HashtagPage(hashtag: tag);
         },
       ),
     ],
