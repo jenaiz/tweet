@@ -5,6 +5,7 @@ import 'package:timeago/timeago.dart' as timeago;
 import '../../../../core/models/post_model.dart';
 import '../../providers/reply_provider.dart';
 import '../../providers/like_provider.dart';
+import '../../providers/repost_provider.dart';
 import '../dialogs/reply_dialog.dart';
 
 class PostDetailPage extends ConsumerStatefulWidget {
@@ -52,6 +53,8 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage> {
   @override
   Widget build(BuildContext context) {
     final likeNotifier = ref.read(likeProvider.notifier);
+    final repostNotifier = ref.read(repostProvider.notifier);
+    final repostState = ref.watch(repostProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -201,7 +204,33 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage> {
                       IconButton(
                         icon: const Icon(Icons.repeat),
                         color: Colors.grey.shade700,
-                        onPressed: () {},
+                        onPressed: () async {
+                          final success = await repostNotifier.createRepost(
+                            widget.post.id,
+                          );
+                          if (success != null) {
+                            if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Post reposted!'),
+                                  duration: Duration(seconds: 2),
+                                ),
+                              );
+                            }
+                          } else {
+                            if (mounted) {
+                              final errorMessage =
+                                  repostState.error ?? 'Failed to repost';
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(errorMessage),
+                                  backgroundColor: Colors.red,
+                                  duration: const Duration(seconds: 3),
+                                ),
+                              );
+                            }
+                          }
+                        },
                       ),
                       IconButton(
                         icon: Icon(

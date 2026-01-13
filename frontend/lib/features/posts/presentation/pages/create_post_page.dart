@@ -1,0 +1,275 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../auth/providers/auth_provider.dart';
+import '../../providers/post_service.dart';
+import '../../../timeline/providers/timeline_provider.dart';
+
+class CreatePostPage extends ConsumerStatefulWidget {
+  const CreatePostPage({super.key});
+
+  @override
+  ConsumerState<CreatePostPage> createState() => _CreatePostPageState();
+}
+
+class _CreatePostPageState extends ConsumerState<CreatePostPage> {
+  final TextEditingController _contentController = TextEditingController();
+  final PostService _postService = PostService();
+  bool _isPosting = false;
+
+  @override
+  void dispose() {
+    _contentController.dispose();
+    super.dispose();
+  }
+
+  int get _characterCount => _contentController.text.length;
+  int get _remainingCharacters => 280 - _characterCount;
+  bool get _canPost =>
+      _characterCount > 0 && _characterCount <= 280 && !_isPosting;
+
+  Color get _counterColor {
+    if (_remainingCharacters < 0) return Colors.red;
+    if (_remainingCharacters < 20) return Colors.orange;
+    return Colors.grey;
+  }
+
+  Future<void> _handlePost() async {
+    if (!_canPost) return;
+
+    setState(() => _isPosting = true);
+
+    try {
+      // Create the post
+      await _postService.createPost(content: _contentController.text.trim());
+
+      // Refresh timeline
+      if (mounted) {
+        await ref.read(timelineProvider.notifier).refresh();
+
+        // Show success message
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Post published!'),
+              backgroundColor: Colors.green,
+              duration: Duration(seconds: 2),
+            ),
+          );
+
+          // Go back to timeline
+          Navigator.of(context).pop();
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isPosting = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final authState = ref.watch(authProvider);
+    final user = authState.user;
+
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.close, color: Colors.black),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: ElevatedButton(
+              onPressed: _canPost ? _handlePost : null,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF1DA1F2),
+                disabledBackgroundColor: const Color(
+                  0xFF1DA1F2,
+                ).withOpacity(0.5),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+              ),
+              child: _isPosting
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                      ),
+                    )
+                  : const Text(
+                      'Post',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+            ),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Avatar
+                  CircleAvatar(
+                    radius: 24,
+                    backgroundColor: Colors.grey.shade300,
+                    child: Text(
+                      user?.profile?.displayName?[0].toUpperCase() ?? 'U',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+
+                  // Content input
+                  Expanded(
+                    child: TextField(
+                      controller: _contentController,
+                      autofocus: true,
+                      maxLines: null,
+                      maxLength: 280,
+                      style: const TextStyle(fontSize: 18),
+                      decoration: const InputDecoration(
+                        hintText: "What's happening?",
+                        border: InputBorder.none,
+                        counterText: '', // Hide default counter
+                      ),
+                      onChanged: (_) => setState(() {}),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          // Bottom toolbar
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: Colors.grey.shade200)),
+            ),
+            child: Row(
+              children: [
+                // Media buttons (placeholder)
+                IconButton(
+                  icon: Icon(Icons.image_outlined, color: Colors.blue.shade400),
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Image upload coming soon!'),
+                      ),
+                    );
+                  },
+                ),
+                IconButton(
+                  icon: Icon(
+                    Icons.gif_box_outlined,
+                    color: Colors.blue.shade400,
+                  ),
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('GIF picker coming soon!')),
+                    );
+                  },
+                ),
+                IconButton(
+                  icon: Icon(Icons.poll_outlined, color: Colors.blue.shade400),
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Polls coming soon!')),
+                    );
+                  },
+                ),
+                IconButton(
+                  icon: Icon(
+                    Icons.emoji_emotions_outlined,
+                    color: Colors.blue.shade400,
+                  ),
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Emoji picker coming soon!'),
+                      ),
+                    );
+                  },
+                ),
+
+                const Spacer(),
+
+                // Character counter
+                if (_characterCount > 0) ...[
+                  Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      SizedBox(
+                        width: 32,
+                        height: 32,
+                        child: CircularProgressIndicator(
+                          value: _characterCount / 280,
+                          strokeWidth: 2,
+                          backgroundColor: Colors.grey.shade200,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            _counterColor,
+                          ),
+                        ),
+                      ),
+                      if (_remainingCharacters <= 20)
+                        Text(
+                          _remainingCharacters.toString(),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: _counterColor,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(width: 8),
+                ],
+
+                // Divider
+                if (_characterCount > 0) ...[
+                  Container(width: 1, height: 24, color: Colors.grey.shade300),
+                  const SizedBox(width: 8),
+                ],
+
+                // Add button (for threads - placeholder)
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.blue.shade400),
+                  ),
+                  child: Icon(Icons.add, size: 18, color: Colors.blue.shade400),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

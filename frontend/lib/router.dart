@@ -1,0 +1,34 @@
+import 'package:go_router/go_router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'features/auth/presentation/pages/splash_page.dart';
+import 'features/auth/presentation/pages/login_page.dart';
+import 'features/auth/presentation/pages/register_page.dart';
+import 'features/home/presentation/pages/home_page.dart';
+import 'features/posts/presentation/pages/create_post_page.dart';
+import 'features/user/presentation/pages/user_profile_page.dart';
+
+final routerProvider = Provider<GoRouter>((ref) {
+  return GoRouter(
+    initialLocation: '/login',
+    routes: [
+      GoRoute(path: '/', builder: (context, state) => const SplashPage()),
+      GoRoute(path: '/login', builder: (context, state) => const LoginPage()),
+      GoRoute(
+        path: '/register',
+        builder: (context, state) => const RegisterPage(),
+      ),
+      GoRoute(path: '/home', builder: (context, state) => const HomePage()),
+      GoRoute(
+        path: '/create-post',
+        builder: (context, state) => const CreatePostPage(),
+      ),
+      GoRoute(
+        path: '/profile/:username',
+        builder: (context, state) {
+          final username = state.pathParameters['username']!;
+          return UserProfilePage(username: username);
+        },
+      ),
+    ],
+  );
+});

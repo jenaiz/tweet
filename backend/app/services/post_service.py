@@ -2,10 +2,13 @@
 Post service layer
 """
 import json
+import logging
 from sqlalchemy.orm import Session
 from sqlalchemy import and_, or_
 
 from app.models import Post, User, Profile
+
+logger = logging.getLogger(__name__)
 
 
 class PostService:
@@ -32,6 +35,12 @@ class PostService:
         Returns:
             Created post
         """
+        logger.info(f"Creating post for user {user_id}", extra={
+            "user_id": user_id,
+            "has_media": bool(media_urls),
+            "is_reply": bool(reply_to_id)
+        })
+        
         # Serialize media URLs to JSON
         media_json = json.dumps(media_urls) if media_urls else None
         
@@ -49,14 +58,18 @@ class PostService:
             parent_post = db.query(Post).filter(Post.id == reply_to_id).first()
             if parent_post:
                 parent_post.replies_count += 1
+                logger.debug(f"Incremented reply count for post {reply_to_id}")
         
         # Update user's posts count
         profile = db.query(Profile).filter(Profile.user_id == user_id).first()
         if profile:
             profile.posts_count += 1
+            logger.debug(f"Incremented posts count for user {user_id}")
         
         db.commit()
         db.refresh(post)
+        
+        logger.info(f"Post created successfully: {post.id}")
         return post
     
     @staticmethod
@@ -197,12 +210,17 @@ class PostService:
         if not original_post:
             raise ValueError("Original post not found")
         
+        # If the post to repost is itself a repost, use the actual original
+        target_post_id = original_post_id
+        if original_post.repost_of_id:
+            target_post_id = str(original_post.repost_of_id)
+        
         # Create repost - reference original post via repost_of_id
         # Content is empty for pure reposts (no quote tweet)
         repost = Post(
             user_id=user_id,
             content="",  # Empty content for pure repost
-            repost_of_id=original_post_id
+            repost_of_id=target_post_id
         )
         
         db.add(repost)

@@ -44,6 +44,9 @@ class PostResponse(BaseModel):
     # Interaction info
     is_liked_by_user: bool = False
     
+    # Reposted post (if this is a repost)
+    reposted_post: 'PostResponse | None' = None
+    
     class Config:
         from_attributes = True
 

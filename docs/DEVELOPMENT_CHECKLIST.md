@@ -5,8 +5,9 @@
 **Última actualización**: 13 de Enero 2026
 
 ### ✅ Completado
-- **Backend**: FastAPI completo con autenticación, posts, timeline, likes, follows
-- **Frontend**: Flutter con auth, timeline con tabs (For You/Following), crear posts, likes, perfiles, follows
+- **Backend**: FastAPI completo con autenticación, posts, timeline, likes, follows, replies, reposts
+- **Frontend**: Flutter con auth, timeline con tabs (For You/Following), crear posts, likes, perfiles, follows, replies, reposts
+- **Reposts**: Sistema completo de reposts estilo Twitter con posts embebidos
 - **Infraestructura**: PostgreSQL, backend en localhost:8000, frontend en localhost:8090
 - **Datos de prueba**: 6 usuarios (demouser + alice, bob, carol, david, emma), 20+ posts
 
@@ -15,10 +16,10 @@
 - **UI/UX**: Algunos detalles de pulido pendientes
 
 ### 📍 Próximos Pasos Recomendados
-1. **Replies/Comentarios** - Sistema de respuestas a posts
+1. **Notificaciones** - Sistema de notificaciones en tiempo real
 2. **Búsqueda** - Buscar usuarios y posts
-3. **Notificaciones** - Sistema de notificaciones push
-4. **Imágenes** - Upload de avatares, banners y fotos en posts
+3. **Imágenes** - Upload de avatares, banners y fotos en posts
+4. **Hashtags & Menciones** - Parsear y hacer clickeable
 5. **Testing** - Aumentar cobertura de tests
 
 ---
@@ -326,6 +327,9 @@
 - [x] POST /posts/{id}/repost endpoint
 - [x] DELETE /posts/{id}/repost endpoint
 - [x] Validaciones (post existe, no repost de propio post, no duplicados)
+- [x] Lógica: repost de repost apunta al post original
+- [x] Nested post support: reposted_post field en PostResponse
+- [x] Recursión para resolver cadenas de reposts
 - [ ] Notificación de repost
 - [x] Tests (manual integration tests)
 - [x] Commit: "feat: reposts backend (Sprint 3.4)"
@@ -334,9 +338,15 @@
 - [x] Botón repost en PostCard
 - [x] RepostService y RepostProvider
 - [x] Contador actualizado optimísticamente
-- [x] Validaciones
+- [x] Display de reposts estilo Twitter (indicador "X reposted")
+- [x] Mostrar post original embebido en reposts
+- [x] repostedPost field en PostModel con parsing recursivo
+- [x] Navegación al post original en click de repost
+- [x] Validaciones y mensajes de error (ya reposteado)
+- [x] Botón repost en PostDetailPage
+- [x] Fix: stopPropagation en botones de acción
 - [ ] Tests
-- [x] Commit: "feat: reposts frontend (Sprint 3.5)"
+- [x] Commit: "feat: reposts frontend with Twitter-style display (Sprint 3.5)"
 
 ### Sprint 3.6 - Hashtags & Menciones
 - [ ] Modelo Hashtag

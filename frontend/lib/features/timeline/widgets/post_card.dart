@@ -20,10 +20,19 @@ class PostCard extends ConsumerWidget {
     final likeNotifier = ref.read(likeProvider.notifier);
     final repostNotifier = ref.read(repostProvider.notifier);
 
+    // Check if this is a repost
+    final isRepost = post.repostedPost != null;
+    // When clicking on a repost, navigate to the original post
+    final postToShow = isRepost && post.repostedPost != null
+        ? post.repostedPost!
+        : post;
+
     return GestureDetector(
       onTap: () {
         Navigator.of(context).push(
-          MaterialPageRoute(builder: (context) => PostDetailPage(post: post)),
+          MaterialPageRoute(
+            builder: (context) => PostDetailPage(post: postToShow),
+          ),
         );
       },
       child: Container(
@@ -33,223 +42,276 @@ class PostCard extends ConsumerWidget {
           ),
         ),
         padding: const EdgeInsets.all(16),
-        child: Row(
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Avatar - Clickable
-            GestureDetector(
-              onTap: () => context.push('/profile/${post.authorUsername}'),
-              child: CircleAvatar(
-                radius: 24,
-                backgroundColor: Colors.grey.shade300,
-                backgroundImage: post.authorAvatarUrl != null
-                    ? NetworkImage(post.authorAvatarUrl!)
-                    : null,
-                child: post.authorAvatarUrl == null
-                    ? Text(
-                        post.authorDisplayName[0].toUpperCase(),
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      )
-                    : null,
-              ),
-            ),
-            const SizedBox(width: 12),
-
-            // Content
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            // Repost indicator
+            if (isRepost) ...[
+              Row(
                 children: [
-                  // Header
-                  Row(
-                    children: [
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () =>
-                              context.push('/profile/${post.authorUsername}'),
-                          child: Row(
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  post.authorDisplayName,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 15,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              if (post.authorIsVerified) ...[
-                                const SizedBox(width: 4),
-                                const Icon(
-                                  Icons.verified,
-                                  size: 16,
-                                  color: Color(0xFF1DA1F2),
-                                ),
-                              ],
-                              const SizedBox(width: 4),
-                              Flexible(
-                                child: Text(
-                                  '@${post.authorUsername}',
-                                  style: TextStyle(
-                                    color: Colors.grey.shade600,
-                                    fontSize: 15,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                '· ${timeago.format(post.createdAt)}',
-                                style: TextStyle(
-                                  color: Colors.grey.shade600,
-                                  fontSize: 15,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.more_horiz),
-                        iconSize: 20,
-                        color: Colors.grey.shade600,
-                        onPressed: () {},
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-
-                  // Content
+                  const SizedBox(width: 36),
+                  Icon(Icons.repeat, size: 16, color: Colors.grey.shade600),
+                  const SizedBox(width: 4),
                   Text(
-                    post.content,
-                    style: const TextStyle(fontSize: 15, height: 1.4),
-                  ),
-
-                  // Media (if any)
-                  if (post.mediaUrls != null && post.mediaUrls!.isNotEmpty) ...[
-                    const SizedBox(height: 12),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: Image.network(
-                        post.mediaUrls!.first,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Container(
-                            height: 200,
-                            color: Colors.grey.shade200,
-                            child: const Center(
-                              child: Icon(Icons.broken_image, size: 48),
-                            ),
-                          );
-                        },
-                      ),
+                    '${post.authorDisplayName} reposted',
+                    style: TextStyle(
+                      color: Colors.grey.shade600,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
                     ),
-                  ],
-
-                  const SizedBox(height: 12),
-
-                  // Actions
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      _ActionButton(
-                        icon: Icons.chat_bubble_outline,
-                        count: post.repliesCount,
-                        color: Colors.grey.shade600,
-                        onTap: () {
-                          showDialog(
-                            context: context,
-                            builder: (context) => ReplyDialog(parentPost: post),
-                          );
-                        },
-                        stopPropagation: true,
-                      ),
-                      _ActionButton(
-                        icon: Icons.repeat,
-                        count: post.repostsCount,
-                        color: Colors.grey.shade600,
-                        onTap: () async {
-                          // Toggle repost
-                          final success = await repostNotifier.createRepost(
-                            post.id,
-                          );
-                          if (success != null) {
-                            // Update post in timeline providers
-                            final updatedPost = post.copyWith(
-                              repostsCount: post.repostsCount + 1,
-                            );
-                            ref
-                                .read(timelineProvider.notifier)
-                                .updatePost(updatedPost);
-                            ref
-                                .read(discoverTimelineProvider.notifier)
-                                .updatePost(updatedPost);
-
-                            if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Post reposted!'),
-                                  duration: Duration(seconds: 2),
-                                ),
-                              );
-                            }
-                          } else {
-                            if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    ref.read(repostProvider).error ??
-                                        'Failed to repost',
-                                  ),
-                                  backgroundColor: Colors.red,
-                                ),
-                              );
-                            }
-                          }
-                        },
-                        stopPropagation: true,
-                      ),
-                      _ActionButton(
-                        icon: post.isLikedByUser
-                            ? Icons.favorite
-                            : Icons.favorite_border,
-                        count: post.likesCount,
-                        color: post.isLikedByUser
-                            ? Colors.pink
-                            : Colors.grey.shade600,
-                        onTap: () => likeNotifier.toggleLike(
-                          post.id,
-                          post.isLikedByUser,
-                        ),
-                      ),
-                      _ActionButton(
-                        icon: Icons.bar_chart,
-                        count: post.viewsCount,
-                        color: Colors.grey.shade600,
-                        showCount: false,
-                        onTap: () {},
-                      ),
-                      _ActionButton(
-                        icon: Icons.share_outlined,
-                        count: 0,
-                        color: Colors.grey.shade600,
-                        showCount: false,
-                        onTap: () {},
-                      ),
-                    ],
                   ),
                 ],
               ),
+              const SizedBox(height: 8),
+            ],
+
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Avatar - Clickable (show original author if repost)
+                GestureDetector(
+                  onTap: () => context.push(
+                    '/profile/${isRepost ? post.repostedPost!.authorUsername : post.authorUsername}',
+                  ),
+                  child: CircleAvatar(
+                    radius: 24,
+                    backgroundColor: Colors.grey.shade300,
+                    backgroundImage: (() {
+                      final avatarUrl = (isRepost && post.repostedPost != null)
+                          ? post.repostedPost!.authorAvatarUrl
+                          : post.authorAvatarUrl;
+                      return avatarUrl != null ? NetworkImage(avatarUrl) : null;
+                    })(),
+                    child: (() {
+                      final avatarUrl = (isRepost && post.repostedPost != null)
+                          ? post.repostedPost!.authorAvatarUrl
+                          : post.authorAvatarUrl;
+                      if (avatarUrl == null) {
+                        final displayName =
+                            (isRepost && post.repostedPost != null)
+                            ? post.repostedPost!.authorDisplayName
+                            : post.authorDisplayName;
+                        return Text(
+                          displayName.isNotEmpty
+                              ? displayName[0].toUpperCase()
+                              : '?',
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        );
+                      }
+                      return null;
+                    })(),
+                  ),
+                ),
+                const SizedBox(width: 12),
+
+                // Content
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Header (show original author if repost)
+                      _buildHeader(context, isRepost),
+                      const SizedBox(height: 4),
+
+                      // Content (show original content if repost)
+                      Text(
+                        (isRepost && post.repostedPost != null)
+                            ? post.repostedPost!.content
+                            : post.content,
+                        style: const TextStyle(fontSize: 15, height: 1.4),
+                      ),
+
+                      // Media (show original media if repost)
+                      _buildMedia(isRepost),
+
+                      const SizedBox(height: 12),
+
+                      // Actions (always show the repost's stats)
+                      _buildActions(context, ref, likeNotifier, repostNotifier),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context, bool isRepost) {
+    final displayPost = (isRepost && post.repostedPost != null)
+        ? post.repostedPost!
+        : post;
+
+    return Row(
+      children: [
+        Expanded(
+          child: GestureDetector(
+            onTap: () => context.push('/profile/${displayPost.authorUsername}'),
+            child: Row(
+              children: [
+                Flexible(
+                  child: Text(
+                    displayPost.authorDisplayName,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                if (displayPost.authorIsVerified) ...[
+                  const SizedBox(width: 4),
+                  const Icon(
+                    Icons.verified,
+                    size: 16,
+                    color: Color(0xFF1DA1F2),
+                  ),
+                ],
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Text(
+                    '@${displayPost.authorUsername}',
+                    style: TextStyle(color: Colors.grey.shade600, fontSize: 15),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  '· ${timeago.format(displayPost.createdAt)}',
+                  style: TextStyle(color: Colors.grey.shade600, fontSize: 15),
+                ),
+              ],
+            ),
+          ),
+        ),
+        IconButton(
+          icon: const Icon(Icons.more_horiz),
+          iconSize: 20,
+          color: Colors.grey.shade600,
+          onPressed: () {},
+        ),
+      ],
+    );
+  }
+
+  Widget _buildMedia(bool isRepost) {
+    final displayPost = (isRepost && post.repostedPost != null)
+        ? post.repostedPost!
+        : post;
+
+    if (displayPost.mediaUrls != null && displayPost.mediaUrls!.isNotEmpty) {
+      return Column(
+        children: [
+          const SizedBox(height: 12),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Image.network(
+              displayPost.mediaUrls!.first,
+              width: double.infinity,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                return Container(
+                  height: 200,
+                  color: Colors.grey.shade200,
+                  child: const Center(
+                    child: Icon(Icons.broken_image, size: 48),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      );
+    }
+    return const SizedBox.shrink();
+  }
+
+  Widget _buildActions(
+    BuildContext context,
+    WidgetRef ref,
+    dynamic likeNotifier,
+    dynamic repostNotifier,
+  ) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        _ActionButton(
+          icon: Icons.chat_bubble_outline,
+          count: post.repliesCount,
+          color: Colors.grey.shade600,
+          onTap: () {
+            showDialog(
+              context: context,
+              builder: (context) => ReplyDialog(parentPost: post),
+            );
+          },
+          stopPropagation: true,
+        ),
+        _ActionButton(
+          icon: Icons.repeat,
+          count: post.repostsCount,
+          color: Colors.grey.shade600,
+          onTap: () async {
+            final success = await repostNotifier.createRepost(post.id);
+            if (success != null) {
+              final updatedPost = post.copyWith(
+                repostsCount: post.repostsCount + 1,
+              );
+              ref.read(timelineProvider.notifier).updatePost(updatedPost);
+              ref
+                  .read(discoverTimelineProvider.notifier)
+                  .updatePost(updatedPost);
+
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Post reposted!'),
+                    duration: Duration(seconds: 2),
+                  ),
+                );
+              }
+            } else {
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      ref.read(repostProvider).error ?? 'Failed to repost',
+                    ),
+                    backgroundColor: Colors.red,
+                  ),
+                );
+              }
+            }
+          },
+          stopPropagation: true,
+        ),
+        _ActionButton(
+          icon: post.isLikedByUser ? Icons.favorite : Icons.favorite_border,
+          count: post.likesCount,
+          color: post.isLikedByUser ? Colors.pink : Colors.grey.shade600,
+          onTap: () => likeNotifier.toggleLike(post.id, post.isLikedByUser),
+        ),
+        _ActionButton(
+          icon: Icons.bar_chart,
+          count: post.viewsCount,
+          color: Colors.grey.shade600,
+          showCount: false,
+          onTap: () {},
+        ),
+        _ActionButton(
+          icon: Icons.share_outlined,
+          count: 0,
+          color: Colors.grey.shade600,
+          showCount: false,
+          onTap: () {},
+        ),
+      ],
     );
   }
 }
@@ -273,25 +335,51 @@ class _ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: stopPropagation ? onTap : null,
-      child: InkWell(
-        onTap: stopPropagation ? null : onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          child: Row(
-            children: [
-              Icon(icon, size: 18, color: color),
-              if (showCount && count > 0) ...[
-                const SizedBox(width: 4),
-                Text(
-                  _formatCount(count),
-                  style: TextStyle(color: color, fontSize: 13),
-                ),
+    if (stopPropagation) {
+      // For actions that should not trigger parent onTap (like reply, repost)
+      return GestureDetector(
+        onTap: () {
+          // Stop event bubbling to parent
+        },
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(20),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            child: Row(
+              children: [
+                Icon(icon, size: 18, color: color),
+                if (showCount && count > 0) ...[
+                  const SizedBox(width: 4),
+                  Text(
+                    _formatCount(count),
+                    style: TextStyle(color: color, fontSize: 13),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
+        ),
+      );
+    }
+
+    // For actions that can propagate (like views, share)
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        child: Row(
+          children: [
+            Icon(icon, size: 18, color: color),
+            if (showCount && count > 0) ...[
+              const SizedBox(width: 4),
+              Text(
+                _formatCount(count),
+                style: TextStyle(color: color, fontSize: 13),
+              ),
+            ],
+          ],
         ),
       ),
     );

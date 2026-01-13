@@ -24,6 +24,46 @@ def _post_to_response(post: Post, user: User, profile, current_user_id: str = No
     if current_user_id and db:
         is_liked = LikeService.is_post_liked_by_user(db, current_user_id, str(post.id))
     
+    # If this is a repost, fetch the original post
+    reposted_post = None
+    if post.repost_of_id and db:
+        original_post, original_user, original_profile = PostService.get_post_with_author(db, str(post.repost_of_id))
+        if original_post and not original_post.is_deleted:
+            # If the original is also a repost, follow the chain to the actual original
+            while original_post.repost_of_id:
+                actual_original, actual_user, actual_profile = PostService.get_post_with_author(db, str(original_post.repost_of_id))
+                if actual_original and not actual_original.is_deleted:
+                    original_post, original_user, original_profile = actual_original, actual_user, actual_profile
+                else:
+                    break
+            # Now convert the final original post (without recursion for its reposts)
+            # This prevents infinite loops and ensures we show the actual content
+            media_urls_original = json.loads(original_post.media_urls) if original_post.media_urls else None
+            is_liked_original = False
+            if current_user_id:
+                is_liked_original = LikeService.is_post_liked_by_user(db, current_user_id, str(original_post.id))
+            
+            reposted_post = PostResponse(
+                id=str(original_post.id),
+                user_id=str(original_post.user_id),
+                content=original_post.content,
+                media_urls=media_urls_original,
+                reply_to_id=str(original_post.reply_to_id) if original_post.reply_to_id else None,
+                repost_of_id=None,  # Don't include nested repost info
+                likes_count=original_post.likes_count,
+                reposts_count=original_post.reposts_count,
+                replies_count=original_post.replies_count,
+                views_count=original_post.views_count,
+                created_at=original_post.created_at,
+                updated_at=original_post.updated_at,
+                author_username=original_user.username,
+                author_display_name=original_profile.display_name,
+                author_avatar_url=original_profile.avatar_url,
+                author_is_verified=original_user.is_verified,
+                is_liked_by_user=is_liked_original,
+                reposted_post=None  # Don't nest further
+            )
+    
     return PostResponse(
         id=str(post.id),
         user_id=str(post.user_id),
@@ -41,7 +81,8 @@ def _post_to_response(post: Post, user: User, profile, current_user_id: str = No
         author_display_name=profile.display_name,
         author_avatar_url=profile.avatar_url,
         author_is_verified=user.is_verified,
-        is_liked_by_user=is_liked
+        is_liked_by_user=is_liked,
+        reposted_post=reposted_post
     )
 
 
@@ -380,6 +421,15 @@ async def repost(
             detail="Post not found"
         )
     
+    # If the post to repost is itself a repost, get the actual original post
+    target_post_id = post_id
+    if original_post.repost_of_id:
+        # This is a repost of a repost - use the original post instead
+        target_post_id = str(original_post.repost_of_id)
+        actual_original = PostService.get_post_by_id(db, target_post_id)
+        if actual_original and not actual_original.is_deleted:
+            original_post = actual_original
+    
     # Check if user is trying to repost their own post
     if str(original_post.user_id) == str(current_user.id):
         raise HTTPException(
@@ -404,7 +454,7 @@ async def repost(
     repost = PostService.create_repost(
         db=db,
         user_id=str(current_user.id),
-        original_post_id=post_id
+        original_post_id=target_post_id
     )
     
     # Get author info
