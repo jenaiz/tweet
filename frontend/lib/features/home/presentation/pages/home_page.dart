@@ -5,6 +5,7 @@ import '../../../auth/providers/auth_provider.dart';
 import '../../../timeline/providers/timeline_provider.dart';
 import '../../../timeline/providers/discover_timeline_provider.dart';
 import '../../../timeline/widgets/post_card.dart';
+import '../../../notifications/providers/notifications_provider.dart';
 
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
@@ -21,6 +22,10 @@ class _HomePageState extends ConsumerState<HomePage>
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
+    // Load unread notification count
+    Future.microtask(
+      () => ref.read(notificationsProvider.notifier).updateUnreadCount(),
+    );
   }
 
   @override
@@ -61,6 +66,8 @@ class _HomePageState extends ConsumerState<HomePage>
           ),
         ),
         actions: [
+          // Notifications icon with badge
+          _buildNotificationsIcon(),
           IconButton(
             icon: const Icon(Icons.logout, color: Colors.black),
             onPressed: () async {
@@ -252,6 +259,47 @@ class _HomePageState extends ConsumerState<HomePage>
                 return PostCard(post: post);
               },
             ),
+    );
+  }
+
+  Widget _buildNotificationsIcon() {
+    final notificationsState = ref.watch(notificationsProvider);
+    final unreadCount = notificationsState.unreadCount;
+
+    return Stack(
+      children: [
+        IconButton(
+          icon: const Icon(Icons.notifications, color: Colors.black),
+          onPressed: () {
+            context.push('/notifications');
+          },
+        ),
+        if (unreadCount > 0)
+          Positioned(
+            right: 8,
+            top: 8,
+            child: Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: Colors.red,
+                shape: BoxShape.circle,
+              ),
+              constraints: const BoxConstraints(
+                minWidth: 18,
+                minHeight: 18,
+              ),
+              child: Text(
+                unreadCount > 99 ? '99+' : unreadCount.toString(),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

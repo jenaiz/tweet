@@ -7,6 +7,7 @@ import 'features/home/presentation/pages/home_page.dart';
 import 'features/posts/presentation/pages/create_post_page.dart';
 import 'features/user/presentation/pages/user_profile_page.dart';
 import 'features/search/presentation/pages/hashtag_page.dart';
+import 'features/notifications/pages/notifications_page.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
@@ -36,6 +37,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           final tag = state.pathParameters['tag']!;
           return HashtagPage(hashtag: tag);
         },
+      ),
+      GoRoute(
+        path: '/notifications',
+        builder: (context, state) => const NotificationsPage(),
       ),
     ],
   );
