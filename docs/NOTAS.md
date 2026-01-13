@@ -113,7 +113,10 @@ Implementar rate limiting
 Completar documentación Swagger
 Aumentar cobertura de tests al 70%
 
-1. Arreglar los tests de follows (error con following_id vs followed_id)
-2. Arreglar los tests de likes (endpoint unlike no existe)
-3. Investigar por qué test_replies.py tiene errores 401
-4. Arreglar validaciones en test_posts.py
+~~1. Arreglar los tests de follows (error con following_id vs followed_id)~~
+~~2. Arreglar los tests de likes (endpoint unlike no existe)~~
+~~3. Investigar por qué test_replies.py tiene errores 401~~
+4. Continuar arreglando tests de posts y reposts (UUID issues en endpoints)
+5. Implementar rate limiting
+6. Completar documentación Swagger
+7. Alcanzar 70% de cobertura de tests
