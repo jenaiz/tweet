@@ -374,7 +374,7 @@
 - [x] Detectar menciones en frontend (RichTextPost widget)
 - [x] Colorear menciones (azul, clickeable)
 - [x] Links funcionales a hashtag/usuario (menciones → profile)
-- [ ] Notificaciones cuando te mencionan
+- [x] Notificaciones cuando te mencionan (implementado en Sprint 3.7)
 - [ ] Tests (pendiente)
 - [x] Commit: "feat: hashtags and mentions"
 
