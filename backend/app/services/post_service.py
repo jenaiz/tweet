@@ -1,0 +1,259 @@
+"""
+Post service layer
+"""
+import json
+from sqlalchemy.orm import Session
+from sqlalchemy import and_, or_
+
+from app.models import Post, User, Profile
+
+
+class PostService:
+    """Service for post operations"""
+    
+    @staticmethod
+    def create_post(
+        db: Session,
+        user_id: str,
+        content: str,
+        media_urls: list[str] | None = None,
+        reply_to_id: str | None = None
+    ) -> Post:
+        """
+        Create a new post
+        
+        Args:
+            db: Database session
+            user_id: Author's user ID
+            content: Post content
+            media_urls: Optional list of media URLs
+            reply_to_id: Optional ID of post being replied to
+            
+        Returns:
+            Created post
+        """
+        # Serialize media URLs to JSON
+        media_json = json.dumps(media_urls) if media_urls else None
+        
+        post = Post(
+            user_id=user_id,
+            content=content,
+            media_urls=media_json,
+            reply_to_id=reply_to_id
+        )
+        
+        db.add(post)
+        
+        # If it's a reply, increment reply counter on parent post
+        if reply_to_id:
+            parent_post = db.query(Post).filter(Post.id == reply_to_id).first()
+            if parent_post:
+                parent_post.replies_count += 1
+        
+        # Update user's posts count
+        profile = db.query(Profile).filter(Profile.user_id == user_id).first()
+        if profile:
+            profile.posts_count += 1
+        
+        db.commit()
+        db.refresh(post)
+        return post
+    
+    @staticmethod
+    def get_post_by_id(db: Session, post_id: str) -> Post | None:
+        """Get post by ID (including deleted posts)"""
+        return db.query(Post).filter(Post.id == post_id).first()
+    
+    @staticmethod
+    def get_post_with_author(db: Session, post_id: str) -> tuple[Post | None, User | None, Profile | None]:
+        """
+        Get post with author information
+        
+        Returns:
+            Tuple of (Post, User, Profile) or (None, None, None)
+        """
+        result = db.query(Post, User, Profile).join(
+            User, Post.user_id == User.id
+        ).join(
+            Profile, User.id == Profile.user_id
+        ).filter(
+            Post.id == post_id,
+            Post.is_deleted == False
+        ).first()
+        
+        if not result:
+            return None, None, None
+        
+        return result
+    
+    @staticmethod
+    def get_user_posts(
+        db: Session,
+        username: str,
+        page: int = 1,
+        page_size: int = 20,
+        include_replies: bool = True
+    ) -> tuple[list[tuple[Post, User, Profile]], int]:
+        """
+        Get posts by user
+        
+        Args:
+            db: Database session
+            username: Username to get posts for
+            page: Page number
+            page_size: Results per page
+            include_replies: Whether to include replies
+            
+        Returns:
+            Tuple of (list of (Post, User, Profile) tuples, total_count)
+        """
+        # Get user
+        user = db.query(User).filter(User.username == username).first()
+        if not user:
+            return [], 0
+        
+        # Build query
+        query = db.query(Post, User, Profile).join(
+            User, Post.user_id == User.id
+        ).join(
+            Profile, User.id == Profile.user_id
+        ).filter(
+            Post.user_id == user.id,
+            Post.is_deleted == False
+        )
+        
+        # Filter out replies if requested
+        if not include_replies:
+            query = query.filter(Post.reply_to_id == None)
+        
+        # Get total count
+        total = query.count()
+        
+        # Apply pagination
+        offset = (page - 1) * page_size
+        results = query.order_by(
+            Post.created_at.desc()
+        ).offset(offset).limit(page_size).all()
+        
+        return results, total
+    
+    @staticmethod
+    def delete_post(db: Session, post_id: str, user_id: str) -> bool:
+        """
+        Soft delete a post
+        
+        Args:
+            db: Database session
+            post_id: Post ID to delete
+            user_id: User ID (must be post author)
+            
+        Returns:
+            True if deleted, False if not found or unauthorized
+        """
+        post = db.query(Post).filter(
+            Post.id == post_id,
+            Post.user_id == user_id,
+            Post.is_deleted == False
+        ).first()
+        
+        if not post:
+            return False
+        
+        post.is_deleted = True
+        
+        # Update user's posts count
+        profile = db.query(Profile).filter(Profile.user_id == user_id).first()
+        if profile and profile.posts_count > 0:
+            profile.posts_count -= 1
+        
+        db.commit()
+        return True
+    
+    @staticmethod
+    def create_repost(
+        db: Session,
+        user_id: str,
+        post_id: str,
+        comment: str | None = None
+    ) -> Post:
+        """
+        Create a repost (retweet)
+        
+        Args:
+            db: Database session
+            user_id: User creating the repost
+            post_id: ID of post to repost
+            comment: Optional comment (quote tweet)
+            
+        Returns:
+            Created repost
+        """
+        # Verify original post exists
+        original_post = db.query(Post).filter(
+            Post.id == post_id,
+            Post.is_deleted == False
+        ).first()
+        
+        if not original_post:
+            raise ValueError("Original post not found")
+        
+        # Create repost
+        repost = Post(
+            user_id=user_id,
+            content=comment or "",
+            repost_of_id=post_id
+        )
+        
+        db.add(repost)
+        
+        # Increment repost counter on original post
+        original_post.reposts_count += 1
+        
+        # Update user's posts count
+        profile = db.query(Profile).filter(Profile.user_id == user_id).first()
+        if profile:
+            profile.posts_count += 1
+        
+        db.commit()
+        db.refresh(repost)
+        return repost
+    
+    @staticmethod
+    def get_post_replies(
+        db: Session,
+        post_id: str,
+        page: int = 1,
+        page_size: int = 20
+    ) -> tuple[list[tuple[Post, User, Profile]], int]:
+        """
+        Get replies to a specific post
+        
+        Args:
+            db: Database session
+            post_id: ID of the post to get replies for
+            page: Page number
+            page_size: Results per page
+            
+        Returns:
+            Tuple of (list of (Post, User, Profile) tuples, total_count)
+        """
+        # Build query for replies
+        query = db.query(Post, User, Profile).join(
+            User, Post.user_id == User.id
+        ).join(
+            Profile, User.id == Profile.user_id
+        ).filter(
+            Post.reply_to_id == post_id,
+            Post.is_deleted == False
+        )
+        
+        # Get total count
+        total = query.count()
+        
+        # Apply pagination
+        offset = (page - 1) * page_size
+        results = query.order_by(
+            Post.created_at.asc()  # Oldest first for replies (chronological)
+        ).offset(offset).limit(page_size).all()
+        
+        return results, total
