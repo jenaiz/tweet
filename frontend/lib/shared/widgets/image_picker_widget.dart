@@ -1,4 +1,6 @@
 import 'dart:io';
+import 'dart:typed_data';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -29,6 +31,7 @@ class ImagePickerWidget extends StatefulWidget {
 
 class _ImagePickerWidgetState extends State<ImagePickerWidget> {
   File? _selectedImage;
+  Uint8List? _selectedImageBytes;
   final ImagePicker _picker = ImagePicker();
   bool _isLoading = false;
 
@@ -45,8 +48,10 @@ class _ImagePickerWidgetState extends State<ImagePickerWidget> {
 
       if (image != null) {
         final file = File(image.path);
+        final bytes = await image.readAsBytes();
         setState(() {
           _selectedImage = file;
+          _selectedImageBytes = bytes;
           _isLoading = false;
         });
         widget.onImageSelected(file);
@@ -67,7 +72,10 @@ class _ImagePickerWidgetState extends State<ImagePickerWidget> {
   }
 
   void _removeImage() {
-    setState(() => _selectedImage = null);
+    setState(() {
+      _selectedImage = null;
+      _selectedImageBytes = null;
+    });
     widget.onImageSelected(null);
   }
 
@@ -127,14 +135,16 @@ class _ImagePickerWidgetState extends State<ImagePickerWidget> {
     }
 
     // Show selected image
-    if (_selectedImage != null) {
+    if (_selectedImage != null && _selectedImageBytes != null) {
       return Container(
         width: widget.width,
         height: widget.height,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8),
           image: DecorationImage(
-            image: FileImage(_selectedImage!),
+            image: kIsWeb
+                ? MemoryImage(_selectedImageBytes!)
+                : FileImage(_selectedImage!) as ImageProvider,
             fit: widget.fit,
           ),
         ),
