@@ -32,8 +32,8 @@
 ## Current Status
 - **Backend**: Running on localhost:8000 ✅
 - **Frontend**: Running on localhost:8090 ✅
-- **Latest commit**: 88d1c63 - "fix: dark mode colors in post detail, reply dialog, and user profile"
-- **Dark Mode**: Fully functional in all screens ✅
+- **Latest commit**: 68b8f73 - "feat: use system theme preference by default"
+- **Dark Mode**: Fully functional with system detection ✅
 
 ## Next Sprint Planning
 - Sprint 2.7 - Direct Messaging (implement MessagesPage functionality)
