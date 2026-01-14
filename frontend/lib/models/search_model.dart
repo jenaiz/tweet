@@ -123,7 +123,7 @@ class HashtagModel {
 
   factory HashtagModel.fromJson(Map<String, dynamic> json) {
     return HashtagModel(
-      id: json['id'],
+      id: json['id'].toString(),
       tag: json['tag'],
       usageCount: json['usage_count'] ?? 0,
       createdAt: DateTime.parse(json['created_at']),
