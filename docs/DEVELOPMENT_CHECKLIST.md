@@ -284,7 +284,7 @@
 - [x] Commit: "feat: user profile screens"
 
 ### Sprint 2.6 - Navegación & Polish
-- [ ] Bottom navigation bar
+- [ ] Bottom navigation bar: home, search, mensajería, notifications, perfil usuario.
 - [x] Tab bar entre pantallas (For You / Following)
 - [x] Backstack funcionando
 - [ ] Deep links (opcional)
@@ -485,6 +485,8 @@
 - [ ] Tests
 - [ ] Commit: "feat: image upload and handling"
 
+### Sprint 4.2b - Navegación
+- [ ] Crear barra
 ### Sprint 4.3 - Caché y Performance
 - [ ] Redis setup (opcional)
 - [ ] Caché de usuarios
