@@ -14,29 +14,29 @@ class UserModel {
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
-    // Handle both nested profile object and flat response from /auth/me
+    // Handle both nested profile object and flat response from /auth/me or UserProfileResponse
     ProfileModel? profile;
     if (json.containsKey('profile') && json['profile'] != null) {
       // Full profile object from /users/{id} endpoint
       profile = ProfileModel.fromJson(json['profile']);
     } else if (json.containsKey('display_name')) {
-      // Flat response from /auth/me endpoint - create basic profile
+      // Flat response from /auth/me or UserProfileResponse (search results)
       profile = ProfileModel(
         displayName: json['display_name'],
-        bio: null,
-        location: null,
-        website: null,
-        avatarUrl: null,
-        bannerUrl: null,
-        followersCount: 0,
-        followingCount: 0,
-        postsCount: 0,
+        bio: json['bio'],
+        location: json['location'],
+        website: json['website'],
+        avatarUrl: json['avatar_url'],
+        bannerUrl: json['banner_url'],
+        followersCount: json['followers_count'] ?? 0,
+        followingCount: json['following_count'] ?? 0,
+        postsCount: json['posts_count'] ?? 0,
       );
     }
 
     return UserModel(
       id: json['id'],
-      email: json['email'],
+      email: json['email'] ?? '', // Email may not be present in search results
       username: json['username'],
       profile: profile,
       createdAt: json.containsKey('created_at')

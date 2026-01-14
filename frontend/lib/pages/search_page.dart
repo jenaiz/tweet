@@ -74,16 +74,14 @@ class _SearchPageState extends ConsumerState<SearchPage>
           ],
         ),
       ),
-      body: searchQuery.isEmpty
-          ? _buildTrendingSection()
-          : TabBarView(
-              controller: _tabController,
-              children: [
-                _buildPostsTab(searchQuery),
-                _buildUsersTab(searchQuery),
-                _buildHashtagsTab(searchQuery),
-              ],
-            ),
+      body: TabBarView(
+        controller: _tabController,
+        children: [
+          _buildPostsTab(searchQuery),
+          _buildUsersTab(searchQuery),
+          _buildHashtagsTab(searchQuery),
+        ],
+      ),
     );
   }
 
@@ -202,8 +200,22 @@ class _SearchPageState extends ConsumerState<SearchPage>
   }
 
   Widget _buildUsersTab(String query) {
-    final searchAsync = ref.watch(userSearchProvider);
+    if (query.isEmpty) {
+      // Show message to search for users
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(24.0),
+          child: Text(
+            'Busca usuarios por nombre o @username',
+            style: TextStyle(fontSize: 16, color: Colors.grey),
+            textAlign: TextAlign.center,
+          ),
+        ),
+      );
+    }
 
+    // Show search results when there's a query
+    final searchAsync = ref.watch(userSearchProvider);
     return searchAsync.when(
       data: (results) {
         if (results.users.isEmpty) {
@@ -224,8 +236,28 @@ class _SearchPageState extends ConsumerState<SearchPage>
   }
 
   Widget _buildHashtagsTab(String query) {
-    final searchAsync = ref.watch(hashtagSearchProvider);
+    if (query.isEmpty) {
+      // Show trending hashtags when no search query
+      final trendingAsync = ref.watch(trendingHashtagsProvider);
+      return trendingAsync.when(
+        data: (trending) {
+          if (trending.hashtags.isEmpty) {
+            return const Center(child: Text('No hay hashtags en tendencia'));
+          }
+          return ListView.builder(
+            itemCount: trending.hashtags.length,
+            itemBuilder: (context, index) {
+              return _buildHashtagTile(trending.hashtags[index]);
+            },
+          );
+        },
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, stack) => Center(child: Text('Error: $error')),
+      );
+    }
 
+    // Show search results when there's a query
+    final searchAsync = ref.watch(hashtagSearchProvider);
     return searchAsync.when(
       data: (results) {
         if (results.hashtags.isEmpty) {
@@ -284,12 +316,24 @@ class _SearchPageState extends ConsumerState<SearchPage>
 
   Widget _buildHashtagTile(HashtagModel hashtag) {
     return ListTile(
-      leading: const Icon(Icons.tag, color: Colors.blue),
+      leading: const Icon(Icons.tag, color: Colors.blue, size: 28),
       title: Text(
         '#${hashtag.tag}',
-        style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.blue),
+        style: const TextStyle(
+          fontWeight: FontWeight.bold,
+          color: Colors.blue,
+          fontSize: 16,
+        ),
       ),
-      subtitle: Text('${hashtag.usageCount} posts'),
+      subtitle: Text(
+        '${hashtag.usageCount} ${hashtag.usageCount == 1 ? 'post' : 'posts'}',
+        style: TextStyle(color: Colors.grey[600]),
+      ),
+      trailing: Icon(
+        Icons.trending_up,
+        color: hashtag.usageCount > 5 ? Colors.orange : Colors.grey[400],
+        size: 20,
+      ),
       onTap: () {
         // Navigate to hashtag posts or set search query
         _searchController.text = hashtag.tag;
