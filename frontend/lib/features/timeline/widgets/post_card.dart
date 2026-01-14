@@ -39,7 +39,10 @@ class PostCard extends ConsumerWidget {
       child: Container(
         decoration: BoxDecoration(
           border: Border(
-            bottom: BorderSide(color: Colors.grey.shade200, width: 1),
+            bottom: BorderSide(
+              color: Theme.of(context).dividerColor,
+              width: 1,
+            ),
           ),
         ),
         padding: const EdgeInsets.all(16),
@@ -51,12 +54,16 @@ class PostCard extends ConsumerWidget {
               Row(
                 children: [
                   const SizedBox(width: 36),
-                  Icon(Icons.repeat, size: 16, color: Colors.grey.shade600),
+                  Icon(
+                    Icons.repeat,
+                    size: 16,
+                    color: Theme.of(context).textTheme.bodySmall?.color,
+                  ),
                   const SizedBox(width: 4),
                   Text(
                     '${post.authorDisplayName} reposted',
                     style: TextStyle(
-                      color: Colors.grey.shade600,
+                      color: Theme.of(context).textTheme.bodySmall?.color,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),
@@ -76,7 +83,7 @@ class PostCard extends ConsumerWidget {
                   ),
                   child: CircleAvatar(
                     radius: 24,
-                    backgroundColor: Colors.grey.shade300,
+                    backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
                     backgroundImage: (() {
                       final avatarUrl = (isRepost && post.repostedPost != null)
                           ? post.repostedPost!.authorAvatarUrl
@@ -123,9 +130,10 @@ class PostCard extends ConsumerWidget {
                         text: (isRepost && post.repostedPost != null)
                             ? post.repostedPost!.content
                             : post.content,
-                        defaultStyle: const TextStyle(
+                        defaultStyle: TextStyle(
                           fontSize: 15,
                           height: 1.4,
+                          color: Theme.of(context).textTheme.bodyLarge?.color,
                         ),
                         onHashtagTap: (tag) {
                           // Navigate to hashtag page
@@ -170,9 +178,10 @@ class PostCard extends ConsumerWidget {
                 Flexible(
                   child: Text(
                     displayPost.authorDisplayName,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 15,
+                      color: Theme.of(context).textTheme.bodyLarge?.color,
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -189,14 +198,20 @@ class PostCard extends ConsumerWidget {
                 Flexible(
                   child: Text(
                     '@${displayPost.authorUsername}',
-                    style: TextStyle(color: Colors.grey.shade600, fontSize: 15),
+                    style: TextStyle(
+                      color: Theme.of(context).textTheme.bodySmall?.color,
+                      fontSize: 15,
+                    ),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 const SizedBox(width: 4),
                 Text(
                   '· ${timeago.format(displayPost.createdAt)}',
-                  style: TextStyle(color: Colors.grey.shade600, fontSize: 15),
+                  style: TextStyle(
+                    color: Theme.of(context).textTheme.bodySmall?.color,
+                    fontSize: 15,
+                  ),
                 ),
               ],
             ),
@@ -205,7 +220,7 @@ class PostCard extends ConsumerWidget {
         IconButton(
           icon: const Icon(Icons.more_horiz),
           iconSize: 20,
-          color: Colors.grey.shade600,
+          color: Theme.of(context).iconTheme.color,
           onPressed: () {},
         ),
       ],
@@ -230,7 +245,7 @@ class PostCard extends ConsumerWidget {
               errorBuilder: (context, error, stackTrace) {
                 return Container(
                   height: 200,
-                  color: Colors.grey.shade200,
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
                   child: const Center(
                     child: Icon(Icons.broken_image, size: 48),
                   ),
@@ -250,13 +265,15 @@ class PostCard extends ConsumerWidget {
     dynamic likeNotifier,
     dynamic repostNotifier,
   ) {
+    final iconColor = Theme.of(context).iconTheme.color ?? Colors.grey;
+    
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         _ActionButton(
           icon: Icons.chat_bubble_outline,
           count: post.repliesCount,
-          color: Colors.grey.shade600,
+          color: iconColor,
           onTap: () {
             showDialog(
               context: context,
@@ -268,7 +285,7 @@ class PostCard extends ConsumerWidget {
         _ActionButton(
           icon: Icons.repeat,
           count: post.repostsCount,
-          color: Colors.grey.shade600,
+          color: iconColor,
           onTap: () async {
             final success = await repostNotifier.createRepost(post.id);
             if (success != null) {
@@ -306,20 +323,20 @@ class PostCard extends ConsumerWidget {
         _ActionButton(
           icon: post.isLikedByUser ? Icons.favorite : Icons.favorite_border,
           count: post.likesCount,
-          color: post.isLikedByUser ? Colors.pink : Colors.grey.shade600,
+          color: post.isLikedByUser ? Colors.pink : iconColor,
           onTap: () => likeNotifier.toggleLike(post.id, post.isLikedByUser),
         ),
         _ActionButton(
           icon: Icons.bar_chart,
           count: post.viewsCount,
-          color: Colors.grey.shade600,
+          color: iconColor,
           showCount: false,
           onTap: () {},
         ),
         _ActionButton(
           icon: Icons.share_outlined,
           count: 0,
-          color: Colors.grey.shade600,
+          color: iconColor,
           showCount: false,
           onTap: () {},
         ),

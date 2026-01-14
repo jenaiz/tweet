@@ -6,4 +6,4 @@ Utiliza siempre la terminal activa para ejecutar comandos. No crees nuevas insta
 
 
 # Execution
-- update always the DEVELOPMENT_CHECKLIST.md file, to duplate work
+- update always the docs/DEVELOPMENT_CHECKLIST.md file, to duplate work
