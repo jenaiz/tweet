@@ -23,8 +23,7 @@ class Profile(Base):
     website = Column(String(255), nullable=True)
     
     # Media
-    avatar_url = Column(String(500), nullable=True)
-    banner_url = Column(String(500), nullable=True)
+    banner_url = Column(String(500), nullable=True)  # Profile banner image
     
     # Stats (denormalized for performance)
     followers_count = Column(Integer, default=0)

@@ -3,7 +3,7 @@ Post model (Tweet)
 """
 import uuid
 from datetime import datetime
-from sqlalchemy import Column, String, Text, Integer, Boolean, DateTime, ForeignKey, Index
+from sqlalchemy import Column, String, Text, Integer, Boolean, DateTime, ForeignKey, Index, ARRAY
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 
@@ -25,8 +25,8 @@ class Post(Base):
     # Content
     content = Column(Text, nullable=False)
     
-    # Media attachments (stored as JSON array of URLs)
-    media_urls = Column(Text, nullable=True)  # JSON array as string
+    # Media attachments (array of image URLs)
+    media_urls = Column(ARRAY(String), nullable=True, default=list)
     
     # Engagement counters (denormalized for performance)
     likes_count = Column(Integer, default=0, nullable=False)

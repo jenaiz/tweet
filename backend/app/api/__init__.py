@@ -2,7 +2,7 @@
 API routes package
 """
 from fastapi import APIRouter
-from app.api import auth, oauth, users, posts, social, timeline, search, notifications
+from app.api.routes import auth, oauth, users, posts, social, timeline, search, notifications, upload
 
 api_router = APIRouter(prefix="/api/v1")
 
@@ -15,3 +15,4 @@ api_router.include_router(social.router)
 api_router.include_router(timeline.router)
 api_router.include_router(search.router)
 api_router.include_router(notifications.router, prefix="/notifications", tags=["notifications"])
+api_router.include_router(upload.router)

@@ -24,6 +24,9 @@ class User(Base):
     auth_provider = Column(String(50), default="email")  # email, google, apple, facebook, etc.
     provider_id = Column(String(255), nullable=True, index=True)  # ID from OAuth provider
     
+    # Profile media
+    avatar_url = Column(String(500), nullable=True)  # User profile picture
+    
     # Account status
     is_active = Column(Boolean, default=True)
     is_verified = Column(Boolean, default=False)

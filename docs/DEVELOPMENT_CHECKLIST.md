@@ -493,17 +493,23 @@
 - [ ] Commit: "feat: moderation system"
 
 ### Sprint 4.2 - Imágenes
-- [ ] Upload endpoint para imágenes
-- [ ] Almacenamiento local (filesystem)
-- [ ] Compresión y resizing (Pillow)
-- [ ] Avatar upload
-- [ ] Banner upload
-- [ ] Fotos en posts
+- [x] Upload endpoint para imágenes
+- [x] Almacenamiento local (filesystem)
+- [x] Compresión y resizing (Pillow)
+- [x] Avatar upload
+- [x] Banner upload
+- [x] Fotos en posts (media_urls)
+- [x] Image service (ImageService)
+- [x] Static file serving
+- [x] Migración de BD (avatar_url, banner_url, media_urls)
 - [ ] Image picker en Flutter
 - [ ] Preview de imágenes
 - [ ] Manejo de errores
 - [ ] Tests
 - [ ] Commit: "feat: image upload and handling"
+
+**Commits:**
+- (pending): Backend image upload system with local storage
 
 ### Sprint 4.2.1 - Migración a S3 (Pendiente)
 - [ ] AWS S3 setup

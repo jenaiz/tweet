@@ -33,8 +33,7 @@ class UserProfileUpdate(BaseModel):
     bio: str | None = Field(None, max_length=500)
     location: str | None = Field(None, max_length=100)
     website: str | None = Field(None, max_length=200)
-    avatar_url: str | None = Field(None, max_length=500)
-    banner_url: str | None = Field(None, max_length=500)
+    # Note: avatar_url and banner_url are updated via upload endpoints
     
     class Config:
         json_schema_extra = {
