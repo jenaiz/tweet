@@ -507,13 +507,16 @@
 - [x] ImagePickerWidget
 - [ ] Integrar image picker en perfil de usuario
 - [x] Integrar image picker en crear post
-  - [x] Botón de imagen funcional (abre ImagePickerWidget)
+  - [x] Botón de imagen funcional (abre galería del sistema directamente)
   - [x] Selección de hasta 4 imágenes
   - [x] Preview de imágenes con botón eliminar
   - [x] Upload automático al crear post
   - [x] Puede postear solo con imágenes (sin texto)
+  - [x] Soporte web (Image.memory) y móvil (Image.file)
+  - [x] UX simplificado: un tap para seleccionar imagen
 - [x] Preview de imágenes
 - [x] Manejo de errores básico
+- [x] Soporte multiplataforma (Web, iOS, Android)
 - [ ] Tests
 - [x] Commit: "feat: image upload and handling"
 
@@ -522,6 +525,9 @@
 - be5d87f: Fix avatar_url references after model migration + frontend image services
 - f37f187: Fix profile.avatar_url to user.avatar_url in posts.py
 - 6b35b3b: feat: implement image upload in create post
+- c66ac9b: fix: rebuild create_post_page and fix ImageUploadService initialization
+- f6a4970: fix: web image support and iOS authentication errors
+- 3ad7986: fix: simplify image picker - open gallery directly
 
 ### Sprint 4.2.1 - Migración a S3 (Pendiente)
 - [ ] AWS S3 setup
