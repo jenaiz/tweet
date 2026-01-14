@@ -1,13 +1,19 @@
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:http_parser/http_parser.dart';
+import 'api_service.dart';
+import '../constants/api_constants.dart';
 
 /// Service for uploading images to the backend
 class ImageUploadService {
-  final Dio _dio;
-  final String baseUrl;
+  final ApiService _apiService = ApiService();
+  late final Dio _dio;
+  late final String baseUrl;
 
-  ImageUploadService(this._dio, this.baseUrl);
+  ImageUploadService() {
+    _dio = _apiService.dio;
+    baseUrl = ApiConstants.baseUrl;
+  }
 
   /// Upload avatar image
   Future<String> uploadAvatar(File imageFile) async {

@@ -7,6 +7,9 @@ class ApiService {
   late final Dio _dio;
   final StorageService _storageService = StorageService();
 
+  // Expose dio instance for multipart uploads
+  Dio get dio => _dio;
+
   ApiService() {
     _dio = Dio(
       BaseOptions(
@@ -113,8 +116,6 @@ class ApiService {
       ),
     );
   }
-
-  Dio get dio => _dio;
 
   // Generic Methods
   Future<Response> get(

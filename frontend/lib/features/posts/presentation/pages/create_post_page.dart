@@ -153,7 +153,31 @@ class _CreatePostPageState extends ConsumerState<CreatePostPage> {
           ),
         ],
       ),
-      body: Column(Column(
+      body: Column(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Avatar
+                  CircleAvatar(
+                    radius: 24,
+                    backgroundColor: Colors.grey.shade300,
+                    child: Text(
+                      user?.profile?.displayName?[0].toUpperCase() ?? 'U',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+
+                  // Content input
+                  Expanded(
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         TextField(
@@ -204,45 +228,15 @@ class _CreatePostPageState extends ConsumerState<CreatePostPage> {
                                           color: Colors.white,
                                           size: 16,
                                         ),
-                                
-                IconButton(
-                  icon: Icon(Icons.image_outlined, color: Colors.blue.shade400),
-                  onPressed: _selectedImages.length < 4
-                      ? () {
-                          showModalBottomSheet(
-                            context: context,
-                            builder: (context) => ImagePickerWidget(
-                              onImageSelected: (image) {
-                                Navigator.pop(context);
-                                _handleImageSelected(image);
-                              },
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                          );
-                        }
-                      : null child: Text(
-                      user?.profile?.displayName?[0].toUpperCase() ?? 'U',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-
-                  // Content input
-                  Expanded(
-                    child: TextField(
-                      controller: _contentController,
-                      autofocus: true,
-                      maxLines: null,
-                      maxLength: 280,
-                      style: const TextStyle(fontSize: 18),
-                      decoration: const InputDecoration(
-                        hintText: "What's happening?",
-                        border: InputBorder.none,
-                        counterText: '', // Hide default counter
-                      ),
-                      onChanged: (_) => setState(() {}),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                 ],
@@ -258,16 +252,22 @@ class _CreatePostPageState extends ConsumerState<CreatePostPage> {
             ),
             child: Row(
               children: [
-                // Media buttons (placeholder)
+                // Media buttons
                 IconButton(
                   icon: Icon(Icons.image_outlined, color: Colors.blue.shade400),
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Image upload coming soon!'),
-                      ),
-                    );
-                  },
+                  onPressed: _selectedImages.length < 4
+                      ? () {
+                          showModalBottomSheet(
+                            context: context,
+                            builder: (context) => ImagePickerWidget(
+                              onImageSelected: (image) {
+                                Navigator.pop(context);
+                                _handleImageSelected(image);
+                              },
+                            ),
+                          );
+                        }
+                      : null,
                 ),
                 IconButton(
                   icon: Icon(
