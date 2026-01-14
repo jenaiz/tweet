@@ -56,6 +56,10 @@ dependencies:
   # OAuth
   google_sign_in: ^6.2.2
   sign_in_with_apple: ^6.1.3
+  
+  # Image handling
+  image_picker: ^1.1.2
+  http_parser: ^4.1.1
 
 dev_dependencies:
   flutter_test:

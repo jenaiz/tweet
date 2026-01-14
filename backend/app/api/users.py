@@ -62,7 +62,7 @@ async def get_user_profile(
         bio=profile.bio,
         location=profile.location,
         website=profile.website,
-        avatar_url=profile.avatar_url,
+        avatar_url=profile.user.avatar_url,
         banner_url=profile.banner_url,
         followers_count=profile.followers_count,
         following_count=profile.following_count,

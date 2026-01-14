@@ -109,7 +109,7 @@ async def get_followers(
             username=user.username,
             display_name=profile.display_name,
             bio=profile.bio,
-            avatar_url=profile.avatar_url,
+            avatar_url=user.avatar_url,
             is_verified=user.is_verified,
             followers_count=profile.followers_count,
             is_following=is_following
@@ -162,7 +162,7 @@ async def get_following(
             username=user.username,
             display_name=profile.display_name,
             bio=profile.bio,
-            avatar_url=profile.avatar_url,
+            avatar_url=user.avatar_url,
             is_verified=user.is_verified,
             followers_count=profile.followers_count,
             is_following=is_following

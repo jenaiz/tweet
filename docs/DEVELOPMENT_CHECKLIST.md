@@ -502,14 +502,19 @@
 - [x] Image service (ImageService)
 - [x] Static file serving
 - [x] Migración de BD (avatar_url, banner_url, media_urls)
-- [ ] Image picker en Flutter
+- [x] Image picker en Flutter
+- [x] ImageUploadService en Flutter
+- [x] ImagePickerWidget
+- [ ] Integrar image picker en perfil de usuario
+- [ ] Integrar image picker en crear post
 - [ ] Preview de imágenes
 - [ ] Manejo de errores
 - [ ] Tests
 - [ ] Commit: "feat: image upload and handling"
 
 **Commits:**
-- (pending): Backend image upload system with local storage
+- c600db3: Backend image upload system with local storage
+- (pending): Flutter image picker and upload integration
 
 ### Sprint 4.2.1 - Migración a S3 (Pendiente)
 - [ ] AWS S3 setup

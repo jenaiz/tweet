@@ -2,7 +2,8 @@
 API routes package
 """
 from fastapi import APIRouter
-from app.api.routes import auth, oauth, users, posts, social, timeline, search, notifications, upload
+from app.api import auth, oauth, users, posts, social, timeline, search, notifications
+from app.api.routes import upload
 
 api_router = APIRouter(prefix="/api/v1")
 

@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, UploadFile, File, HTTPException
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.services.image_service import ImageService
-from app.api.deps import get_current_user
+from app.dependencies.auth import get_current_user
 from app.models.user import User
 from app.schemas.upload import UploadResponse
 

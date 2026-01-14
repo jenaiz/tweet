@@ -56,9 +56,9 @@ def get_user_notifications(
         result = NotificationResponse.from_orm(notif)
         if notif.related_user:
             result.related_user_username = notif.related_user.username
+            result.related_user_avatar_url = notif.related_user.avatar_url
             if notif.related_user.profile:
                 result.related_user_display_name = notif.related_user.profile.display_name
-                result.related_user_avatar_url = notif.related_user.profile.avatar_url
         results.append(result)
     
     return results
