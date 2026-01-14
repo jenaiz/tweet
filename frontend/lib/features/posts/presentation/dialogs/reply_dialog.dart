@@ -112,7 +112,7 @@ class _ReplyDialogState extends ConsumerState<ReplyDialog> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.grey.shade50,
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
@@ -120,7 +120,7 @@ class _ReplyDialogState extends ConsumerState<ReplyDialog> {
                 children: [
                   CircleAvatar(
                     radius: 20,
-                    backgroundColor: Colors.grey.shade300,
+                    backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
                     backgroundImage: widget.parentPost.authorAvatarUrl != null
                         ? NetworkImage(widget.parentPost.authorAvatarUrl!)
                         : null,
@@ -141,19 +141,24 @@ class _ReplyDialogState extends ConsumerState<ReplyDialog> {
                           children: [
                             Text(
                               widget.parentPost.authorDisplayName,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontWeight: FontWeight.bold,
+                                color: Theme.of(context).textTheme.bodyLarge?.color,
                               ),
                             ),
                             const SizedBox(width: 4),
                             Text(
                               '@${widget.parentPost.authorUsername}',
-                              style: TextStyle(color: Colors.grey.shade600),
+                              style: TextStyle(
+                                color: Theme.of(context).textTheme.bodySmall?.color,
+                              ),
                             ),
                             const SizedBox(width: 4),
                             Text(
                               '· ${timeago.format(widget.parentPost.createdAt)}',
-                              style: TextStyle(color: Colors.grey.shade600),
+                              style: TextStyle(
+                                color: Theme.of(context).textTheme.bodySmall?.color,
+                              ),
                             ),
                           ],
                         ),
@@ -162,7 +167,10 @@ class _ReplyDialogState extends ConsumerState<ReplyDialog> {
                           widget.parentPost.content,
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 14),
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Theme.of(context).textTheme.bodyMedium?.color,
+                          ),
                         ),
                       ],
                     ),

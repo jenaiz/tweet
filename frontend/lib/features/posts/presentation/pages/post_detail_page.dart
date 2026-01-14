@@ -59,12 +59,7 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Post'),
-        backgroundColor: Colors.white,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () => context.pop(),
-        ),
       ),
       body: RefreshIndicator(
         onRefresh: _loadReplies,
@@ -75,7 +70,10 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage> {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 border: Border(
-                  bottom: BorderSide(color: Colors.grey.shade200, width: 1),
+                  bottom: BorderSide(
+                    color: Theme.of(context).dividerColor,
+                    width: 1,
+                  ),
                 ),
               ),
               child: Column(
@@ -90,7 +88,7 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage> {
                         ),
                         child: CircleAvatar(
                           radius: 24,
-                          backgroundColor: Colors.grey.shade300,
+                          backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
                           backgroundImage: widget.post.authorAvatarUrl != null
                               ? NetworkImage(widget.post.authorAvatarUrl!)
                               : null,
@@ -114,15 +112,16 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage> {
                           children: [
                             Text(
                               widget.post.authorDisplayName,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 16,
+                                color: Theme.of(context).textTheme.bodyLarge?.color,
                               ),
                             ),
                             Text(
                               '@${widget.post.authorUsername}',
                               style: TextStyle(
-                                color: Colors.grey.shade600,
+                                color: Theme.of(context).textTheme.bodySmall?.color,
                                 fontSize: 14,
                               ),
                             ),
@@ -136,7 +135,11 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage> {
                   // Content
                   Text(
                     widget.post.content,
-                    style: const TextStyle(fontSize: 20, height: 1.5),
+                    style: TextStyle(
+                      fontSize: 20,
+                      height: 1.5,
+                      color: Theme.of(context).textTheme.bodyLarge?.color,
+                    ),
                   ),
 
                   // Media

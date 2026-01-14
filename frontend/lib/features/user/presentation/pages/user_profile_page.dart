@@ -202,10 +202,10 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage> {
                     transform: Matrix4.translationValues(0, -40, 0),
                     child: CircleAvatar(
                       radius: 40,
-                      backgroundColor: Colors.white,
+                      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
                       child: CircleAvatar(
                         radius: 36,
-                        backgroundColor: Colors.grey.shade300,
+                        backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
                         backgroundImage: profile.avatarUrl != null
                             ? NetworkImage(profile.avatarUrl!)
                             : null,
@@ -241,7 +241,10 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage> {
               ),
               Text(
                 '@${state.user!.username}',
-                style: TextStyle(fontSize: 15, color: Colors.grey.shade600),
+                style: TextStyle(
+                  fontSize: 15,
+                  color: Theme.of(context).textTheme.bodySmall?.color,
+                ),
               ),
 
               // Bio
@@ -259,17 +262,23 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage> {
                       Icon(
                         Icons.location_on,
                         size: 16,
-                        color: Colors.grey.shade600,
+                        color: Theme.of(context).iconTheme.color,
                       ),
                       const SizedBox(width: 4),
                       Text(
                         profile.location!,
-                        style: TextStyle(color: Colors.grey.shade600),
+                        style: TextStyle(
+                          color: Theme.of(context).textTheme.bodySmall?.color,
+                        ),
                       ),
                       if (profile.website != null) const SizedBox(width: 16),
                     ],
                     if (profile.website != null) ...[
-                      Icon(Icons.link, size: 16, color: Colors.grey.shade600),
+                      Icon(
+                        Icons.link,
+                        size: 16,
+                        color: Theme.of(context).iconTheme.color,
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         profile.website!,
@@ -291,7 +300,7 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage> {
               ),
 
               const SizedBox(height: 16),
-              Divider(height: 1, color: Colors.grey.shade200),
+              Divider(height: 1, color: Theme.of(context).dividerColor),
             ],
           ),
         ),
@@ -307,12 +316,16 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage> {
         ref.read(followProvider.notifier).toggleFollow(username, isFollowing);
       },
       style: ElevatedButton.styleFrom(
-        backgroundColor: isFollowing ? Colors.white : Colors.black,
-        foregroundColor: isFollowing ? Colors.black : Colors.white,
+        backgroundColor: isFollowing
+            ? Theme.of(context).colorScheme.surface
+            : Theme.of(context).colorScheme.primary,
+        foregroundColor: isFollowing
+            ? Theme.of(context).textTheme.bodyLarge?.color
+            : Colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
           side: isFollowing
-              ? BorderSide(color: Colors.grey.shade300)
+              ? BorderSide(color: Theme.of(context).dividerColor)
               : BorderSide.none,
         ),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
@@ -339,7 +352,9 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage> {
             ),
             TextSpan(
               text: label,
-              style: TextStyle(color: Colors.grey.shade600),
+              style: TextStyle(
+                color: Theme.of(context).textTheme.bodySmall?.color,
+              ),
             ),
           ],
         ),
