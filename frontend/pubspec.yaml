@@ -43,6 +43,9 @@ dependencies:
   # Secure Storage
   flutter_secure_storage: ^9.2.2
   
+  # Shared Preferences
+  shared_preferences: ^2.3.4
+  
   # UI Components
   cupertino_icons: ^1.0.8
   

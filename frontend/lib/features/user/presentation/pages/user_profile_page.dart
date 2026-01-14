@@ -4,6 +4,7 @@ import '../../../../features/auth/providers/auth_provider.dart';
 import '../../providers/user_profile_provider.dart';
 import '../../providers/follow_provider.dart';
 import '../../../timeline/widgets/post_card.dart';
+import '../../../../shared/providers/theme_provider.dart';
 
 class UserProfilePage extends ConsumerStatefulWidget {
   final String username;
@@ -51,9 +52,21 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(state.user?.username ?? widget.username),
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
         elevation: 0.5,
+        actions: [
+          if (isOwnProfile)
+            IconButton(
+              icon: Icon(
+                ref.watch(themeProvider).themeMode == ThemeMode.light
+                    ? Icons.dark_mode_outlined
+                    : Icons.light_mode_outlined,
+              ),
+              onPressed: () {
+                ref.read(themeProvider.notifier).toggleTheme();
+              },
+              tooltip: 'Toggle theme',
+            ),
+        ],
       ),
       body: state.isLoading && state.user == null
           ? const Center(child: CircularProgressIndicator())

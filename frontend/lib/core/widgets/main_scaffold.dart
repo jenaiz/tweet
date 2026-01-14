@@ -5,7 +5,7 @@ import '../../pages/search_page.dart';
 import '../../features/messages/presentation/pages/messages_page.dart';
 import '../../features/notifications/pages/notifications_page.dart';
 import '../../features/user/presentation/pages/user_profile_page.dart';
-import '../../providers/auth_provider.dart';
+import '../../features/auth/providers/auth_provider.dart';
 
 /// Main scaffold with bottom navigation bar
 /// Manages navigation between main app sections

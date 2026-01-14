@@ -86,33 +86,6 @@ class _SearchPageState extends ConsumerState<SearchPage>
     );
   }
 
-  Widget _buildTrendingSection() {
-    return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Padding(
-            padding: EdgeInsets.all(16.0),
-            child: Text(
-              'Tendencias para ti',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-          ),
-          _buildTrendingHashtags(),
-          const SizedBox(height: 16),
-          const Padding(
-            padding: EdgeInsets.all(16.0),
-            child: Text(
-              'Posts populares',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-          ),
-          _buildTrendingPosts(),
-        ],
-      ),
-    );
-  }
-
   Widget _buildTrendingHashtags() {
     final trendingAsync = ref.watch(trendingHashtagsProvider);
 
