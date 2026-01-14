@@ -1,8 +1,11 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../auth/providers/auth_provider.dart';
 import '../../providers/post_service.dart';
 import '../../../timeline/providers/timeline_provider.dart';
+import '../../../../core/services/image_upload_service.dart';
+import '../../../../shared/widgets/image_picker_widget.dart';
 
 class CreatePostPage extends ConsumerStatefulWidget {
   const CreatePostPage({super.key});
@@ -14,7 +17,10 @@ class CreatePostPage extends ConsumerStatefulWidget {
 class _CreatePostPageState extends ConsumerState<CreatePostPage> {
   final TextEditingController _contentController = TextEditingController();
   final PostService _postService = PostService();
+  final ImageUploadService _imageUploadService = ImageUploadService();
   bool _isPosting = false;
+  final List<File> _selectedImages = [];
+  final List<String> _uploadedImageUrls = [];
 
   @override
   void dispose() {
@@ -25,7 +31,9 @@ class _CreatePostPageState extends ConsumerState<CreatePostPage> {
   int get _characterCount => _contentController.text.length;
   int get _remainingCharacters => 280 - _characterCount;
   bool get _canPost =>
-      _characterCount > 0 && _characterCount <= 280 && !_isPosting;
+      (_characterCount > 0 || _selectedImages.isNotEmpty) &&
+      _characterCount <= 280 &&
+      !_isPosting;
 
   Color get _counterColor {
     if (_remainingCharacters < 0) return Colors.red;
@@ -39,8 +47,18 @@ class _CreatePostPageState extends ConsumerState<CreatePostPage> {
     setState(() => _isPosting = true);
 
     try {
-      // Create the post
-      await _postService.createPost(content: _contentController.text.trim());
+      // Upload images first if any
+      _uploadedImageUrls.clear();
+      for (final imageFile in _selectedImages) {
+        final url = await _imageUploadService.uploadMedia(imageFile);
+        _uploadedImageUrls.add(url);
+      }
+
+      // Create the post with images
+      await _postService.createPost(
+        content: _contentController.text.trim(),
+        mediaUrls: _uploadedImageUrls.isNotEmpty ? _uploadedImageUrls : null,
+      );
 
       // Refresh timeline
       if (mounted) {
@@ -71,6 +89,20 @@ class _CreatePostPageState extends ConsumerState<CreatePostPage> {
         setState(() => _isPosting = false);
       }
     }
+  }
+
+  void _handleImageSelected(File? image) {
+    if (image != null && _selectedImages.length < 4) {
+      setState(() {
+        _selectedImages.add(image);
+      });
+    }
+  }
+
+  void _removeImage(int index) {
+    setState(() {
+      _selectedImages.removeAt(index);
+    });
   }
 
   @override
@@ -121,19 +153,73 @@ class _CreatePostPageState extends ConsumerState<CreatePostPage> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Avatar
-                  CircleAvatar(
-                    radius: 24,
-                    backgroundColor: Colors.grey.shade300,
-                    child: Text(
+      body: Column(Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        TextField(
+                          controller: _contentController,
+                          autofocus: true,
+                          maxLines: null,
+                          maxLength: 280,
+                          style: const TextStyle(fontSize: 18),
+                          decoration: const InputDecoration(
+                            hintText: "What's happening?",
+                            border: InputBorder.none,
+                            counterText: '', // Hide default counter
+                          ),
+                          onChanged: (_) => setState(() {}),
+                        ),
+                        // Image previews
+                        if (_selectedImages.isNotEmpty) ...[
+                          const SizedBox(height: 12),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: List.generate(
+                              _selectedImages.length,
+                              (index) => Stack(
+                                children: [
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(12),
+                                    child: Image.file(
+                                      _selectedImages[index],
+                                      width: 150,
+                                      height: 150,
+                                      fit: BoxFit.cover,
+                                    ),
+                                  ),
+                                  Positioned(
+                                    top: 4,
+                                    right: 4,
+                                    child: GestureDetector(
+                                      onTap: () => _removeImage(index),
+                                      child: Container(
+                                        padding: const EdgeInsets.all(4),
+                                        decoration: const BoxDecoration(
+                                          color: Colors.black54,
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: const Icon(
+                                          Icons.close,
+                                          color: Colors.white,
+                                          size: 16,
+                                        ),
+                                
+                IconButton(
+                  icon: Icon(Icons.image_outlined, color: Colors.blue.shade400),
+                  onPressed: _selectedImages.length < 4
+                      ? () {
+                          showModalBottomSheet(
+                            context: context,
+                            builder: (context) => ImagePickerWidget(
+                              onImageSelected: (image) {
+                                Navigator.pop(context);
+                                _handleImageSelected(image);
+                              },
+                            ),
+                          );
+                        }
+                      : null child: Text(
                       user?.profile?.displayName?[0].toUpperCase() ?? 'U',
                       style: const TextStyle(
                         color: Colors.white,

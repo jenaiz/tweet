@@ -514,7 +514,8 @@
 
 **Commits:**
 - c600db3: Backend image upload system with local storage
-- (pending): Flutter image picker and upload integration
+- be5d87f: Fix avatar_url references after model migration + frontend image services
+- f37f187: Fix profile.avatar_url to user.avatar_url in posts.py
 
 ### Sprint 4.2.1 - Migración a S3 (Pendiente)
 - [ ] AWS S3 setup
