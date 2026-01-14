@@ -2,12 +2,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../auth/providers/auth_provider.dart';
 import '../../../timeline/providers/timeline_provider.dart';
 import '../../../timeline/providers/discover_timeline_provider.dart';
 import '../../../timeline/widgets/post_card.dart';
-import '../../../notifications/providers/notifications_provider.dart';
 
+/// Home page showing timeline tabs (For You / Following)
+/// Used within MainScaffold with bottom navigation
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
 
@@ -18,35 +18,21 @@ class HomePage extends ConsumerStatefulWidget {
 class _HomePageState extends ConsumerState<HomePage>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  Timer? _notificationPollTimer;
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
-    // Load unread notification count
-    Future.microtask(
-      () => ref.read(notificationsProvider.notifier).updateUnreadCount(),
-    );
-    // Poll for new notifications every 15 seconds
-    _notificationPollTimer = Timer.periodic(const Duration(seconds: 15), (_) {
-      if (mounted) {
-        ref.read(notificationsProvider.notifier).updateUnreadCount();
-      }
-    });
   }
 
   @override
   void dispose() {
     _tabController.dispose();
-    _notificationPollTimer?.cancel();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final authState = ref.watch(authProvider);
-
     return Scaffold(
       appBar: AppBar(
         title: const Text(
@@ -56,41 +42,7 @@ class _HomePageState extends ConsumerState<HomePage>
         backgroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
-        leading: Padding(
-          padding: const EdgeInsets.all(12.0),
-          child: GestureDetector(
-            onTap: () {
-              final username = authState.user?.username;
-              if (username != null) {
-                context.push('/profile/$username');
-              }
-            },
-            child: CircleAvatar(
-              backgroundColor: Colors.grey.shade300,
-              child: Text(
-                authState.user?.profile?.displayName?[0].toUpperCase() ?? 'U',
-                style: const TextStyle(color: Colors.white),
-              ),
-            ),
-          ),
-        ),
-        actions: [
-          // Search icon
-          IconButton(
-            icon: const Icon(Icons.search, color: Colors.black),
-            onPressed: () {
-              context.push('/search');
-            },
-          ),
-          // Notifications icon with badge
-          _buildNotificationsIcon(),
-          IconButton(
-            icon: const Icon(Icons.logout, color: Colors.black),
-            onPressed: () async {
-              await ref.read(authProvider.notifier).logout();
-            },
-          ),
-        ],
+        automaticallyImplyLeading: false, // No back button in main tab
         bottom: TabBar(
           controller: _tabController,
           labelColor: Colors.black,
@@ -278,41 +230,4 @@ class _HomePageState extends ConsumerState<HomePage>
     );
   }
 
-  Widget _buildNotificationsIcon() {
-    final notificationsState = ref.watch(notificationsProvider);
-    final unreadCount = notificationsState.unreadCount;
-
-    return Stack(
-      children: [
-        IconButton(
-          icon: const Icon(Icons.notifications, color: Colors.black),
-          onPressed: () {
-            context.push('/notifications');
-          },
-        ),
-        if (unreadCount > 0)
-          Positioned(
-            right: 8,
-            top: 8,
-            child: Container(
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: Colors.red,
-                shape: BoxShape.circle,
-              ),
-              constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
-              child: Text(
-                unreadCount > 99 ? '99+' : unreadCount.toString(),
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ),
-          ),
-      ],
-    );
-  }
 }

@@ -54,6 +54,7 @@ class _SearchPageState extends ConsumerState<SearchPage>
 
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         title: TextField(
           controller: _searchController,
           autofocus: true,
