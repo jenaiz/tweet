@@ -180,8 +180,30 @@ class _SearchPageState extends ConsumerState<SearchPage>
   }
 
   Widget _buildPostsTab(String query) {
-    final searchAsync = ref.watch(postSearchProvider);
+    if (query.isEmpty) {
+      // Show trending posts when no search query
+      final trendingAsync = ref.watch(trendingPostsProvider);
+      return trendingAsync.when(
+        data: (trending) {
+          if (trending.posts.isEmpty) {
+            return const Center(
+              child: Text('No hay posts populares disponibles'),
+            );
+          }
+          return ListView.builder(
+            itemCount: trending.posts.length,
+            itemBuilder: (context, index) {
+              return PostCard(post: trending.posts[index]);
+            },
+          );
+        },
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, stack) => Center(child: Text('Error: $error')),
+      );
+    }
 
+    // Show search results when there's a query
+    final searchAsync = ref.watch(postSearchProvider);
     return searchAsync.when(
       data: (results) {
         if (results.posts.isEmpty) {
@@ -201,16 +223,51 @@ class _SearchPageState extends ConsumerState<SearchPage>
 
   Widget _buildUsersTab(String query) {
     if (query.isEmpty) {
-      // Show message to search for users
-      return const Center(
-        child: Padding(
-          padding: EdgeInsets.all(24.0),
-          child: Text(
-            'Busca usuarios por nombre o @username',
-            style: TextStyle(fontSize: 16, color: Colors.grey),
-            textAlign: TextAlign.center,
-          ),
-        ),
+      // Show trending posts' authors as suggested users when no search query
+      final trendingAsync = ref.watch(trendingPostsProvider);
+      return trendingAsync.when(
+        data: (trending) {
+          if (trending.posts.isEmpty) {
+            return const Center(
+              child: Text('No hay usuarios sugeridos disponibles'),
+            );
+          }
+          // Extract unique users from trending posts
+          final seenUserIds = <String>{};
+          final uniqueUsers = <UserModel>[];
+          for (var post in trending.posts) {
+            if (!seenUserIds.contains(post.userId)) {
+              seenUserIds.add(post.userId);
+              // Create a UserModel from post author info
+              final user = UserModel(
+                id: post.userId,
+                email: '', // Not available in post response
+                username: post.authorUsername,
+                createdAt: DateTime.now(),
+                profile: ProfileModel(
+                  displayName: post.authorDisplayName,
+                  avatarUrl: post.authorAvatarUrl,
+                  bio: null,
+                  location: null,
+                  website: null,
+                  bannerUrl: null,
+                  followersCount: 0,
+                  followingCount: 0,
+                  postsCount: 0,
+                ),
+              );
+              uniqueUsers.add(user);
+            }
+          }
+          return ListView.builder(
+            itemCount: uniqueUsers.length,
+            itemBuilder: (context, index) {
+              return _buildUserTile(uniqueUsers[index]);
+            },
+          );
+        },
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, stack) => Center(child: Text('Error: $error')),
       );
     }
 
