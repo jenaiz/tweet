@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:http_parser/http_parser.dart';
 import 'api_service.dart';
@@ -16,36 +17,51 @@ class ImageUploadService {
   }
 
   /// Upload avatar image
-  Future<String> uploadAvatar(File imageFile) async {
-    return _uploadImage(imageFile, 'avatar');
+  Future<String> uploadAvatar(File imageFile, {Uint8List? bytes}) async {
+    return _uploadImage(imageFile, 'avatar', bytes: bytes);
   }
 
   /// Upload banner image
-  Future<String> uploadBanner(File imageFile) async {
-    return _uploadImage(imageFile, 'banner');
+  Future<String> uploadBanner(File imageFile, {Uint8List? bytes}) async {
+    return _uploadImage(imageFile, 'banner', bytes: bytes);
   }
 
   /// Upload post media image
-  Future<String> uploadMedia(File imageFile) async {
-    return _uploadImage(imageFile, 'media');
+  Future<String> uploadMedia(File imageFile, {Uint8List? bytes}) async {
+    return _uploadImage(imageFile, 'media', bytes: bytes);
   }
 
   /// Generic method to upload image
-  Future<String> _uploadImage(File imageFile, String endpoint) async {
+  Future<String> _uploadImage(
+    File imageFile,
+    String endpoint, {
+    Uint8List? bytes,
+  }) async {
     try {
       // Determine content type based on file extension
       final extension = imageFile.path.split('.').last.toLowerCase();
       final contentType = _getContentType(extension);
 
-      // Create multipart file
+      // Get file name
       final fileName = imageFile.path.split('/').last;
-      final formData = FormData.fromMap({
-        'file': await MultipartFile.fromFile(
+
+      // Create multipart file - use bytes if provided (for web/iOS), otherwise use file
+      final MultipartFile multipartFile;
+      if (bytes != null) {
+        multipartFile = MultipartFile.fromBytes(
+          bytes,
+          filename: fileName,
+          contentType: MediaType.parse(contentType),
+        );
+      } else {
+        multipartFile = await MultipartFile.fromFile(
           imageFile.path,
           filename: fileName,
           contentType: MediaType.parse(contentType),
-        ),
-      });
+        );
+      }
+
+      final formData = FormData.fromMap({'file': multipartFile});
 
       // Upload
       final response = await _dio.post(

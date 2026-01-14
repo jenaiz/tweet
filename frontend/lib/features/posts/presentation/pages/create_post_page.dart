@@ -52,8 +52,11 @@ class _CreatePostPageState extends ConsumerState<CreatePostPage> {
     try {
       // Upload images first if any
       _uploadedImageUrls.clear();
-      for (final imageFile in _selectedImages) {
-        final url = await _imageUploadService.uploadMedia(imageFile);
+      for (int i = 0; i < _selectedImages.length; i++) {
+        final url = await _imageUploadService.uploadMedia(
+          _selectedImages[i],
+          bytes: _selectedImageBytes[i],
+        );
         _uploadedImageUrls.add(url);
       }
 
