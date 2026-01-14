@@ -21,56 +21,47 @@ final globalSearchProvider = FutureProvider.family<SearchResults, String>((
   return await searchService.search(query);
 });
 
-// Post search provider with pagination
-final postSearchProvider =
-    FutureProvider.family<PostSearchResults, Map<String, dynamic>>((
-      ref,
-      params,
-    ) async {
-      final query = params['query'] as String;
-      final page = params['page'] as int? ?? 1;
+// Post search provider - reacts to search query changes
+final postSearchProvider = FutureProvider.autoDispose<PostSearchResults>((
+  ref,
+) async {
+  final query = ref.watch(searchQueryProvider);
 
-      if (query.isEmpty) {
-        return PostSearchResults(posts: [], total: 0, hasMore: false);
-      }
+  if (query.isEmpty) {
+    return PostSearchResults(posts: [], total: 0, hasMore: false);
+  }
 
-      final searchService = ref.watch(searchServiceProvider);
-      return await searchService.searchPosts(query, page: page);
-    });
+  final searchService = ref.watch(searchServiceProvider);
+  return await searchService.searchPosts(query, page: 1);
+});
 
-// User search provider with pagination
-final userSearchProvider =
-    FutureProvider.family<UserSearchResults, Map<String, dynamic>>((
-      ref,
-      params,
-    ) async {
-      final query = params['query'] as String;
-      final page = params['page'] as int? ?? 1;
+// User search provider - reacts to search query changes
+final userSearchProvider = FutureProvider.autoDispose<UserSearchResults>((
+  ref,
+) async {
+  final query = ref.watch(searchQueryProvider);
 
-      if (query.isEmpty) {
-        return UserSearchResults(users: [], total: 0, hasMore: false);
-      }
+  if (query.isEmpty) {
+    return UserSearchResults(users: [], total: 0, hasMore: false);
+  }
 
-      final searchService = ref.watch(searchServiceProvider);
-      return await searchService.searchUsers(query, page: page);
-    });
+  final searchService = ref.watch(searchServiceProvider);
+  return await searchService.searchUsers(query, page: 1);
+});
 
-// Hashtag search provider with pagination
-final hashtagSearchProvider =
-    FutureProvider.family<HashtagSearchResults, Map<String, dynamic>>((
-      ref,
-      params,
-    ) async {
-      final query = params['query'] as String;
-      final page = params['page'] as int? ?? 1;
+// Hashtag search provider - reacts to search query changes
+final hashtagSearchProvider = FutureProvider.autoDispose<HashtagSearchResults>((
+  ref,
+) async {
+  final query = ref.watch(searchQueryProvider);
 
-      if (query.isEmpty) {
-        return HashtagSearchResults(hashtags: [], total: 0, hasMore: false);
-      }
+  if (query.isEmpty) {
+    return HashtagSearchResults(hashtags: [], total: 0, hasMore: false);
+  }
 
-      final searchService = ref.watch(searchServiceProvider);
-      return await searchService.searchHashtags(query, page: page);
-    });
+  final searchService = ref.watch(searchServiceProvider);
+  return await searchService.searchHashtags(query, page: 1);
+});
 
 // Trending hashtags provider
 final trendingHashtagsProvider = FutureProvider<TrendingHashtags>((ref) async {

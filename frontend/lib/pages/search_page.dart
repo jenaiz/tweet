@@ -182,9 +182,7 @@ class _SearchPageState extends ConsumerState<SearchPage>
   }
 
   Widget _buildPostsTab(String query) {
-    final searchAsync = ref.watch(
-      postSearchProvider({'query': query, 'page': 1}),
-    );
+    final searchAsync = ref.watch(postSearchProvider);
 
     return searchAsync.when(
       data: (results) {
@@ -204,9 +202,7 @@ class _SearchPageState extends ConsumerState<SearchPage>
   }
 
   Widget _buildUsersTab(String query) {
-    final searchAsync = ref.watch(
-      userSearchProvider({'query': query, 'page': 1}),
-    );
+    final searchAsync = ref.watch(userSearchProvider);
 
     return searchAsync.when(
       data: (results) {
@@ -228,9 +224,7 @@ class _SearchPageState extends ConsumerState<SearchPage>
   }
 
   Widget _buildHashtagsTab(String query) {
-    final searchAsync = ref.watch(
-      hashtagSearchProvider({'query': query, 'page': 1}),
-    );
+    final searchAsync = ref.watch(hashtagSearchProvider);
 
     return searchAsync.when(
       data: (results) {
