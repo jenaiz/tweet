@@ -494,18 +494,27 @@
 
 ### Sprint 4.2 - Imágenes
 - [ ] Upload endpoint para imágenes
-- [ ] Almacenamiento (local o S3)
-- [ ] Compresión y resizing
+- [ ] Almacenamiento local (filesystem)
+- [ ] Compresión y resizing (Pillow)
 - [ ] Avatar upload
 - [ ] Banner upload
+- [ ] Fotos en posts
 - [ ] Image picker en Flutter
 - [ ] Preview de imágenes
 - [ ] Manejo de errores
 - [ ] Tests
 - [ ] Commit: "feat: image upload and handling"
 
-### Sprint 4.2b - Navegación
-- [ ] Crear barra
+### Sprint 4.2.1 - Migración a S3 (Pendiente)
+- [ ] AWS S3 setup
+- [ ] Credenciales AWS en .env
+- [ ] Migrar storage de local a S3
+- [ ] Upload directo a S3
+- [ ] Generar URLs firmadas
+- [ ] Migrar imágenes existentes
+- [ ] Tests de S3
+- [ ] Commit: "feat: migrate images to S3"
+
 ### Sprint 4.3 - Caché y Performance
 - [ ] Redis setup (opcional)
 - [ ] Caché de usuarios
