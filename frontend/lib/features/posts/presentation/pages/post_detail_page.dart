@@ -96,10 +96,12 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage> {
                               ? Text(
                                   widget.post.authorDisplayName[0]
                                       .toUpperCase(),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 20,
                                     fontWeight: FontWeight.bold,
-                                    color: Colors.white,
+                                    color: Theme.of(context).brightness == Brightness.light
+                                        ? Colors.grey[800]
+                                        : Colors.white,
                                   ),
                                 )
                               : null,

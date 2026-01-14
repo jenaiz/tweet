@@ -112,15 +112,23 @@ class _ReplyDialogState extends ConsumerState<ReplyDialog> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                color: Theme.of(context).brightness == Brightness.light
+                    ? Colors.grey[100]
+                    : Colors.grey[900],
                 borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: Theme.of(context).dividerColor.withOpacity(0.5),
+                  width: 1,
+                ),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   CircleAvatar(
                     radius: 20,
-                    backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+                    backgroundColor: Theme.of(context).brightness == Brightness.light
+                        ? Colors.grey[300]
+                        : Colors.grey[700],
                     backgroundImage: widget.parentPost.authorAvatarUrl != null
                         ? NetworkImage(widget.parentPost.authorAvatarUrl!)
                         : null,
@@ -128,7 +136,12 @@ class _ReplyDialogState extends ConsumerState<ReplyDialog> {
                         ? Text(
                             widget.parentPost.authorDisplayName[0]
                                 .toUpperCase(),
-                            style: const TextStyle(color: Colors.white),
+                            style: TextStyle(
+                              color: Theme.of(context).brightness == Brightness.light
+                                  ? Colors.grey[800]
+                                  : Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
                           )
                         : null,
                   ),

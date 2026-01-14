@@ -213,10 +213,12 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage> {
                             ? Text(
                                 (profile.displayName ?? state.user!.username)[0]
                                     .toUpperCase(),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 32,
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.white,
+                                  color: Theme.of(context).brightness == Brightness.light
+                                      ? Colors.grey[800]
+                                      : Colors.white,
                                 ),
                               )
                             : null,
@@ -344,16 +346,22 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage> {
       },
       child: RichText(
         text: TextSpan(
-          style: DefaultTextStyle.of(context).style,
+          style: TextStyle(
+            fontSize: 15,
+            color: Theme.of(context).textTheme.bodyLarge?.color,
+          ),
           children: [
             TextSpan(
               text: '$count ',
-              style: const TextStyle(fontWeight: FontWeight.bold),
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+              ),
             ),
             TextSpan(
               text: label,
               style: TextStyle(
                 color: Theme.of(context).textTheme.bodySmall?.color,
+                fontWeight: FontWeight.normal,
               ),
             ),
           ],

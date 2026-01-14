@@ -103,10 +103,12 @@ class PostCard extends ConsumerWidget {
                           displayName.isNotEmpty
                               ? displayName[0].toUpperCase()
                               : '?',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color: Theme.of(context).brightness == Brightness.light
+                                ? Colors.grey[800]
+                                : Colors.white,
                           ),
                         );
                       }
