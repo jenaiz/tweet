@@ -1,4 +1,6 @@
 import 'dart:io';
+import 'dart:typed_data';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../auth/providers/auth_provider.dart';
@@ -20,6 +22,7 @@ class _CreatePostPageState extends ConsumerState<CreatePostPage> {
   final ImageUploadService _imageUploadService = ImageUploadService();
   bool _isPosting = false;
   final List<File> _selectedImages = [];
+  final List<Uint8List> _selectedImageBytes = [];
   final List<String> _uploadedImageUrls = [];
 
   @override
@@ -91,10 +94,12 @@ class _CreatePostPageState extends ConsumerState<CreatePostPage> {
     }
   }
 
-  void _handleImageSelected(File? image) {
+  Future<void> _handleImageSelected(File? image) async {
     if (image != null && _selectedImages.length < 4) {
+      final bytes = await image.readAsBytes();
       setState(() {
         _selectedImages.add(image);
+        _selectedImageBytes.add(bytes);
       });
     }
   }
@@ -102,6 +107,7 @@ class _CreatePostPageState extends ConsumerState<CreatePostPage> {
   void _removeImage(int index) {
     setState(() {
       _selectedImages.removeAt(index);
+      _selectedImageBytes.removeAt(index);
     });
   }
 
@@ -205,12 +211,19 @@ class _CreatePostPageState extends ConsumerState<CreatePostPage> {
                                 children: [
                                   ClipRRect(
                                     borderRadius: BorderRadius.circular(12),
-                                    child: Image.file(
-                                      _selectedImages[index],
-                                      width: 150,
-                                      height: 150,
-                                      fit: BoxFit.cover,
-                                    ),
+                                    child: kIsWeb
+                                        ? Image.memory(
+                                            _selectedImageBytes[index],
+                                            width: 150,
+                                            height: 150,
+                                            fit: BoxFit.cover,
+                                          )
+                                        : Image.file(
+                                            _selectedImages[index],
+                                            width: 150,
+                                            height: 150,
+                                            fit: BoxFit.cover,
+                                          ),
                                   ),
                                   Positioned(
                                     top: 4,

@@ -82,7 +82,12 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
       // Update unread count
       await updateUnreadCount();
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
+      // If 401, user is not authenticated, silently fail
+      if (e.toString().contains('401')) {
+        state = NotificationsState();
+      } else {
+        state = state.copyWith(isLoading: false, error: e.toString());
+      }
     }
   }
 
@@ -91,8 +96,11 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
       final stats = await _notificationService.getNotificationStats();
       state = state.copyWith(unreadCount: stats['unread'] ?? 0);
     } catch (e) {
+      // Silently fail on 401 (not authenticated) or other errors
       // Don't update state on error, just log it
-      print('Failed to update unread count: $e');
+      if (!e.toString().contains('401')) {
+        print('Failed to update unread count: $e');
+      }
     }
   }
 
