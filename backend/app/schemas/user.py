@@ -67,3 +67,7 @@ class UserSearchResponse(BaseModel):
     page: int
     page_size: int
     has_more: bool
+
+
+# Alias for backward compatibility and search module
+UserResponse = UserProfileResponse

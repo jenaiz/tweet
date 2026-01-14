@@ -75,6 +75,13 @@ class _HomePageState extends ConsumerState<HomePage>
           ),
         ),
         actions: [
+          // Search icon
+          IconButton(
+            icon: const Icon(Icons.search, color: Colors.black),
+            onPressed: () {
+              context.push('/search');
+            },
+          ),
           // Notifications icon with badge
           _buildNotificationsIcon(),
           IconButton(

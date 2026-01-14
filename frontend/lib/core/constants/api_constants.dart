@@ -35,4 +35,18 @@ class ApiConstants {
   static String followUser(String username) => '/social/follow/$username';
   static String unfollowUser(String username) =>
       '/social/follow/$username'; // DELETE method
+
+  // Search Endpoints
+  static const String search = '/search';
+  static const String searchPosts = '/search/posts';
+  static const String searchUsers = '/search/users';
+  static const String searchHashtags = '/search/hashtags';
+  static const String trendingHashtags = '/search/trending';
+  static const String trendingPosts = '/search/trending/posts';
+
+  // Notifications Endpoints
+  static const String notifications = '/notifications';
+  static String markNotificationRead(String id) => '/notifications/$id/read';
+  static const String markAllNotificationsRead = '/notifications/read-all';
+  static const String notificationStats = '/notifications/stats';
 }

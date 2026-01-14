@@ -424,19 +424,19 @@
 ## 🚀 Fase 4: Avanzados
 
 ### Sprint 4.0 - Búsqueda Completa
-- [ ] Full-text search en backend (PostgreSQL)
-- [ ] Índices GIN en posts.content
-- [ ] Índices en users para búsqueda
-- [ ] GET /search endpoint (búsqueda global)
-- [ ] GET /search/posts endpoint
-- [ ] GET /search/hashtags endpoint
-- [ ] GET /trending/hashtags endpoint
-- [ ] GET /trending/posts endpoint
-- [ ] Search screen en frontend
-- [ ] Tabs para usuarios/posts/hashtags
-- [ ] Debounce en búsqueda
+- [x] Full-text search en backend (PostgreSQL)
+- [x] Índices GIN en posts.content
+- [x] Índices en users para búsqueda
+- [x] GET /search endpoint (búsqueda global)
+- [x] GET /search/posts endpoint
+- [x] GET /search/hashtags endpoint
+- [x] GET /trending/hashtags endpoint
+- [x] GET /trending/posts endpoint
+- [x] Search screen en frontend
+- [x] Tabs para usuarios/posts/hashtags
+- [x] Debounce en búsqueda
 - [ ] Historial de búsquedas (local)
-- [ ] Trending section
+- [x] Trending section
 - [ ] Tests
 - [ ] Commit: "feat: advanced search functionality"
 

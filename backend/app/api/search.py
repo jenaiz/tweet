@@ -8,7 +8,7 @@ from typing import List, Optional
 from app.database import get_db
 from app.models import Hashtag, PostHashtag, Post, User, Profile
 from app.schemas.post import PostResponse
-from app.schemas.user import UserResponse
+from app.schemas.user import UserResponse, UserProfileResponse
 from app.schemas.hashtag import HashtagResponse
 from app.schemas.search import (
     SearchResultsResponse,
@@ -19,8 +19,7 @@ from app.schemas.search import (
     TrendingPostsResponse
 )
 from app.api.posts import _post_to_response
-from app.dependencies.auth import get_current_user_optional
-from app.middleware.auth import get_current_user
+from app.dependencies.auth import get_current_user_optional, get_current_user
 from app.services import search_service
 
 router = APIRouter(prefix="/search", tags=["search"])
@@ -45,8 +44,39 @@ def search_all(
     hashtags = search_service.search_hashtags(db, q, page=1, page_size=limit)
     
     # Convert to response schemas
-    posts_response = [PostResponse.model_validate(p) for p in posts]
-    users_response = [UserResponse.model_validate(u) for u in users]
+    posts_response = [
+        _post_to_response(p, p.author, p.author.profile, str(current_user.id), db) 
+        for p in posts
+    ]
+    
+    # Build UserProfileResponse for each user
+    from app.models import Follow
+    users_response = []
+    for user in users:
+        profile = user.profile
+        is_following = db.query(Follow).filter(
+            Follow.follower_id == current_user.id,
+            Follow.followed_id == user.id
+        ).first() is not None
+        
+        users_response.append(UserProfileResponse(
+            id=str(user.id),
+            username=user.username,
+            display_name=profile.display_name,
+            bio=profile.bio,
+            location=profile.location,
+            website=profile.website,
+            avatar_url=profile.avatar_url,
+            banner_url=profile.banner_url,
+            followers_count=profile.followers_count,
+            following_count=profile.following_count,
+            posts_count=profile.posts_count,
+            is_verified=user.is_verified,
+            is_following_user=is_following,
+            is_followed_by_user=False,  # Not critical for search results
+            created_at=user.created_at
+        ))
+    
     hashtags_response = [HashtagResponse.model_validate(h) for h in hashtags]
     
     return SearchResultsResponse(
@@ -74,7 +104,10 @@ def search_posts_endpoint(
         db, q, page=page, page_size=page_size, current_user_id=current_user.id
     )
     
-    posts_response = [PostResponse.model_validate(p) for p in posts]
+    posts_response = [
+        _post_to_response(p, p.author, p.author.profile, str(current_user.id), db)
+        for p in posts
+    ]
     
     return PostSearchResponse(
         posts=posts_response,
@@ -99,7 +132,40 @@ def search_users_endpoint(
     """
     users = search_service.search_users(db, q, page=page, page_size=page_size)
     
-    users_response = [UserResponse.model_validate(u) for u in users]
+    # Build UserProfileResponse for each user
+    from app.models import Follow
+    users_response = []
+    for user in users:
+        profile = user.profile
+        
+        # Check follow status
+        is_following = db.query(Follow).filter(
+            Follow.follower_id == current_user.id,
+            Follow.followed_id == user.id
+        ).first() is not None
+        
+        is_followed_by = db.query(Follow).filter(
+            Follow.follower_id == user.id,
+            Follow.followed_id == current_user.id
+        ).first() is not None
+        
+        users_response.append(UserProfileResponse(
+            id=str(user.id),
+            username=user.username,
+            display_name=profile.display_name,
+            bio=profile.bio,
+            location=profile.location,
+            website=profile.website,
+            avatar_url=profile.avatar_url,
+            banner_url=profile.banner_url,
+            followers_count=profile.followers_count,
+            following_count=profile.following_count,
+            posts_count=profile.posts_count,
+            is_verified=user.is_verified,
+            is_following_user=is_following,
+            is_followed_by_user=is_followed_by,
+            created_at=user.created_at
+        ))
     
     return UserSearchResponse(
         users=users_response,
@@ -228,7 +294,11 @@ async def get_trending_posts(
     """
     posts = search_service.get_trending_posts(db, limit=limit, hours=hours)
     
-    posts_response = [PostResponse.model_validate(p) for p in posts]
+    user_id = str(current_user.id) if current_user else None
+    posts_response = [
+        _post_to_response(p, p.author, p.author.profile, user_id, db)
+        for p in posts
+    ]
     
     return TrendingPostsResponse(posts=posts_response, hours=hours)
 

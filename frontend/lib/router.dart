@@ -9,6 +9,7 @@ import 'features/posts/presentation/pages/post_detail_wrapper_page.dart';
 import 'features/user/presentation/pages/user_profile_page.dart';
 import 'features/search/presentation/pages/hashtag_page.dart';
 import 'features/notifications/pages/notifications_page.dart';
+import 'pages/search_page.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
@@ -25,6 +26,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/create-post',
         builder: (context, state) => const CreatePostPage(),
       ),
+      GoRoute(path: '/search', builder: (context, state) => const SearchPage()),
       GoRoute(
         path: '/profile/:username',
         builder: (context, state) {
