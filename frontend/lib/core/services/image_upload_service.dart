@@ -38,22 +38,33 @@ class ImageUploadService {
     Uint8List? bytes,
   }) async {
     try {
+      print('\n=== IMAGE UPLOAD START ===');
+      print('Endpoint: $endpoint');
+      print('File path: ${imageFile.path}');
+      print(
+        'Using bytes: ${bytes != null} (size: ${bytes?.length ?? 0} bytes)',
+      );
+
       // Determine content type based on file extension
       final extension = imageFile.path.split('.').last.toLowerCase();
       final contentType = _getContentType(extension);
+      print('Content type: $contentType');
 
       // Get file name
       final fileName = imageFile.path.split('/').last;
+      print('File name: $fileName');
 
       // Create multipart file - use bytes if provided (for web/iOS), otherwise use file
       final MultipartFile multipartFile;
       if (bytes != null) {
+        print('Creating MultipartFile from bytes');
         multipartFile = MultipartFile.fromBytes(
           bytes,
           filename: fileName,
           contentType: MediaType.parse(contentType),
         );
       } else {
+        print('Creating MultipartFile from file path');
         multipartFile = await MultipartFile.fromFile(
           imageFile.path,
           filename: fileName,
@@ -62,13 +73,22 @@ class ImageUploadService {
       }
 
       final formData = FormData.fromMap({'file': multipartFile});
+      final uploadUrl = '$baseUrl/api/v1/upload/$endpoint';
+      print('Upload URL: $uploadUrl');
+      print(
+        'Authorization header present: ${_dio.options.headers.containsKey('Authorization')}',
+      );
 
       // Upload
+      print('Sending POST request...');
       final response = await _dio.post(
-        '$baseUrl/api/v1/upload/$endpoint',
+        uploadUrl,
         data: formData,
         options: Options(headers: {'Content-Type': 'multipart/form-data'}),
       );
+
+      print('Response status: ${response.statusCode}');
+      print('Response data: ${response.data}');
 
       // Extract URL from response
       if (response.statusCode == 200 && response.data != null) {
@@ -77,12 +97,22 @@ class ImageUploadService {
         throw Exception('Failed to upload image: ${response.statusMessage}');
       }
     } on DioException catch (e) {
+      print('DioException during upload: ${e.type}');
+      print('Status code: ${e.response?.statusCode}');
+      print('Response data: ${e.response?.data}');
+      print('Request URL: ${e.requestOptions.uri}');
+
       if (e.response?.data != null && e.response!.data is Map) {
         final message = e.response!.data['detail'] ?? 'Upload failed';
         throw Exception(message);
+      } else if (e.response?.statusCode == 404) {
+        throw Exception(
+          'Upload endpoint not found. URL: ${e.requestOptions.uri}',
+        );
       }
       throw Exception('Network error: ${e.message}');
     } catch (e) {
+      print('Unexpected error during upload: $e');
       throw Exception('Unexpected error: $e');
     }
   }

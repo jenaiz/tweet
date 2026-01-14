@@ -57,10 +57,7 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage> {
     final repostState = ref.watch(repostProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Post'),
-        elevation: 0,
-      ),
+      appBar: AppBar(title: const Text('Post'), elevation: 0),
       body: RefreshIndicator(
         onRefresh: _loadReplies,
         child: ListView(
@@ -88,7 +85,9 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage> {
                         ),
                         child: CircleAvatar(
                           radius: 24,
-                          backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+                          backgroundColor: Theme.of(
+                            context,
+                          ).colorScheme.surfaceContainerHighest,
                           backgroundImage: widget.post.authorAvatarUrl != null
                               ? NetworkImage(widget.post.authorAvatarUrl!)
                               : null,
@@ -99,7 +98,9 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage> {
                                   style: TextStyle(
                                     fontSize: 20,
                                     fontWeight: FontWeight.bold,
-                                    color: Theme.of(context).brightness == Brightness.light
+                                    color:
+                                        Theme.of(context).brightness ==
+                                            Brightness.light
                                         ? Colors.grey[800]
                                         : Colors.white,
                                   ),
@@ -117,13 +118,17 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage> {
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 16,
-                                color: Theme.of(context).textTheme.bodyLarge?.color,
+                                color: Theme.of(
+                                  context,
+                                ).textTheme.bodyLarge?.color,
                               ),
                             ),
                             Text(
                               '@${widget.post.authorUsername}',
                               style: TextStyle(
-                                color: Theme.of(context).textTheme.bodySmall?.color,
+                                color: Theme.of(
+                                  context,
+                                ).textTheme.bodySmall?.color,
                                 fontSize: 14,
                               ),
                             ),
@@ -150,10 +155,69 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage> {
                     const SizedBox(height: 16),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(12),
-                      child: Image.network(
-                        widget.post.mediaUrls!.first,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
+                      child: Builder(
+                        builder: (context) {
+                          // Ensure URL is absolute
+                          String imageUrl = widget.post.mediaUrls!.first;
+                          if (!imageUrl.startsWith('http')) {
+                            imageUrl = 'http://localhost:8000$imageUrl';
+                          }
+                          return Image.network(
+                            imageUrl,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                            loadingBuilder: (context, child, loadingProgress) {
+                              if (loadingProgress == null) return child;
+                              return Container(
+                                height: 300,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.surfaceContainerHighest,
+                                child: Center(
+                                  child: CircularProgressIndicator(
+                                    value:
+                                        loadingProgress.expectedTotalBytes !=
+                                            null
+                                        ? loadingProgress
+                                                  .cumulativeBytesLoaded /
+                                              loadingProgress
+                                                  .expectedTotalBytes!
+                                        : null,
+                                  ),
+                                ),
+                              );
+                            },
+                            errorBuilder: (context, error, stackTrace) {
+                              print('Error loading image in detail: $imageUrl');
+                              print('Error: $error');
+                              return Container(
+                                height: 300,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.surfaceContainerHighest,
+                                child: Center(
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      const Icon(
+                                        Icons.broken_image,
+                                        size: 64,
+                                        color: Colors.grey,
+                                      ),
+                                      const SizedBox(height: 12),
+                                      Text(
+                                        'Failed to load image',
+                                        style: TextStyle(
+                                          color: Colors.grey.shade600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
+                          );
+                        },
                       ),
                     ),
                   ],

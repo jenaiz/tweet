@@ -8,6 +8,7 @@ from app.services.image_service import ImageService
 from app.dependencies.auth import get_current_user
 from app.models.user import User
 from app.schemas.upload import UploadResponse
+from app.config import settings
 
 router = APIRouter(prefix="/upload", tags=["upload"])
 
@@ -23,10 +24,10 @@ async def upload_avatar(
     if current_user.avatar_url:
         ImageService.delete_image(current_user.avatar_url)
     
-    # Upload new avatar
-    avatar_url = await ImageService.upload_image(file, "avatar")
+    # Upload new avatar - returns absolute URL
+    avatar_url = await ImageService.upload_image(file, "avatar", base_url=settings.API_BASE_URL)
     
-    # Update user record
+    # Update user record (store absolute URL for now)
     current_user.avatar_url = avatar_url
     db.commit()
     
@@ -44,10 +45,10 @@ async def upload_banner(
     if current_user.profile and current_user.profile.banner_url:
         ImageService.delete_image(current_user.profile.banner_url)
     
-    # Upload new banner
-    banner_url = await ImageService.upload_image(file, "banner")
+    # Upload new banner - returns absolute URL
+    banner_url = await ImageService.upload_image(file, "banner", base_url=settings.API_BASE_URL)
     
-    # Update profile record
+    # Update profile record (store absolute URL for now)
     if not current_user.profile:
         raise HTTPException(status_code=400, detail="Profile not found")
     
@@ -63,7 +64,7 @@ async def upload_media(
     current_user: User = Depends(get_current_user)
 ):
     """Upload post media (for creating posts with images)"""
-    # Upload image
-    media_url = await ImageService.upload_image(file, "post")
+    # Upload image - returns absolute URL
+    media_url = await ImageService.upload_image(file, "post", base_url=settings.API_BASE_URL)
     
     return UploadResponse(url=media_url, message="Media uploaded successfully")

@@ -39,10 +39,7 @@ class PostCard extends ConsumerWidget {
       child: Container(
         decoration: BoxDecoration(
           border: Border(
-            bottom: BorderSide(
-              color: Theme.of(context).dividerColor,
-              width: 1,
-            ),
+            bottom: BorderSide(color: Theme.of(context).dividerColor, width: 1),
           ),
         ),
         padding: const EdgeInsets.all(16),
@@ -83,7 +80,9 @@ class PostCard extends ConsumerWidget {
                   ),
                   child: CircleAvatar(
                     radius: 24,
-                    backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+                    backgroundColor: Theme.of(
+                      context,
+                    ).colorScheme.surfaceContainerHighest,
                     backgroundImage: (() {
                       final avatarUrl = (isRepost && post.repostedPost != null)
                           ? post.repostedPost!.authorAvatarUrl
@@ -106,7 +105,8 @@ class PostCard extends ConsumerWidget {
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
-                            color: Theme.of(context).brightness == Brightness.light
+                            color:
+                                Theme.of(context).brightness == Brightness.light
                                 ? Colors.grey[800]
                                 : Colors.white,
                           ),
@@ -235,21 +235,61 @@ class PostCard extends ConsumerWidget {
         : post;
 
     if (displayPost.mediaUrls != null && displayPost.mediaUrls!.isNotEmpty) {
+      // Ensure URL is absolute
+      String imageUrl = displayPost.mediaUrls!.first;
+      if (!imageUrl.startsWith('http')) {
+        imageUrl = 'http://localhost:8000$imageUrl';
+      }
+
       return Column(
         children: [
           const SizedBox(height: 12),
           ClipRRect(
             borderRadius: BorderRadius.circular(12),
             child: Image.network(
-              displayPost.mediaUrls!.first,
+              imageUrl,
               width: double.infinity,
               fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) {
+              loadingBuilder: (context, child, loadingProgress) {
+                if (loadingProgress == null) return child;
                 return Container(
                   height: 200,
                   color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                  child: const Center(
-                    child: Icon(Icons.broken_image, size: 48),
+                  child: Center(
+                    child: CircularProgressIndicator(
+                      value: loadingProgress.expectedTotalBytes != null
+                          ? loadingProgress.cumulativeBytesLoaded /
+                                loadingProgress.expectedTotalBytes!
+                          : null,
+                    ),
+                  ),
+                );
+              },
+              errorBuilder: (context, error, stackTrace) {
+                print('Error loading image: $imageUrl');
+                print('Error: $error');
+                return Container(
+                  height: 200,
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                  child: Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.broken_image,
+                          size: 48,
+                          color: Colors.grey,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Failed to load image',
+                          style: TextStyle(
+                            color: Colors.grey.shade600,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 );
               },
@@ -268,7 +308,7 @@ class PostCard extends ConsumerWidget {
     dynamic repostNotifier,
   ) {
     final iconColor = Theme.of(context).iconTheme.color ?? Colors.grey;
-    
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [

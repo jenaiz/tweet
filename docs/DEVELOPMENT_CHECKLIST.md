@@ -533,6 +533,7 @@
 - f6a4970: fix: web image support and iOS authentication errors
 - 3ad7986: fix: simplify image picker - open gallery directly
 - 846cbbc: fix: iOS image upload using bytes instead of file path
+- 350217d: fix: posts endpoint trailing slash and allow media-only posts
 
 ### Sprint 4.2.1 - Migración a S3 (Pendiente)
 - [ ] AWS S3 setup

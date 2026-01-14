@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     # Environment
     ENVIRONMENT: str = "development"
     
+    # API
+    API_BASE_URL: str = "http://localhost:8000"
+    
     # Logging
     LOG_LEVEL: str = "INFO"
     

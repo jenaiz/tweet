@@ -116,7 +116,8 @@ class ImageService:
     @staticmethod
     async def upload_image(
         file: UploadFile,
-        image_type: str
+        image_type: str,
+        base_url: str = "http://localhost:8000"
     ) -> str:
         """
         Upload and process an image
@@ -124,9 +125,10 @@ class ImageService:
         Args:
             file: The uploaded file
             image_type: Type of image (avatar, banner, post)
+            base_url: Base URL for constructing absolute URLs
             
         Returns:
-            Relative URL path to the uploaded image
+            Absolute URL path to the uploaded image
         """
         # Validate
         ImageService._validate_image(file)
@@ -156,8 +158,9 @@ class ImageService:
                 format=config["format"]
             )
             
-            # Return relative URL
-            return f"/uploads/{image_type}s/{unique_filename}"
+            # Return absolute URL
+            relative_url = f"/uploads/{image_type}s/{unique_filename}"
+            return f"{base_url}{relative_url}"
             
         finally:
             # Clean up temp file
