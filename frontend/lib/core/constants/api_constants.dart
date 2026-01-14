@@ -19,7 +19,7 @@ class ApiConstants {
   static String userTimeline(String username) => '/timeline/user/$username';
 
   // Posts Endpoints
-  static const String posts = '/posts';
+  static const String posts = '/posts/';
   static String postById(String id) => '/posts/$id';
   static String postReplies(String id) => '/posts/$id/replies';
   static String likePost(String id) => '/posts/$id/like';

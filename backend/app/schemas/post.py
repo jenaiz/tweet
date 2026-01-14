@@ -1,15 +1,22 @@
 """
 Post schemas
 """
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from datetime import datetime
 
 
 class PostCreate(BaseModel):
     """Schema for creating a post"""
-    content: str = Field(..., min_length=1, max_length=280, description="Post content (max 280 chars)")
+    content: str = Field("", min_length=0, max_length=280, description="Post content (max 280 chars)")
     media_urls: list[str] | None = Field(None, max_length=4, description="Media URLs (max 4)")
     reply_to_id: str | None = Field(None, description="ID of post being replied to")
+    
+    @model_validator(mode='after')
+    def validate_content_or_media(self):
+        # Require either content or media_urls
+        if not self.content.strip() and not self.media_urls:
+            raise ValueError('Post must have either content or media')
+        return self
     
     class Config:
         json_schema_extra = {

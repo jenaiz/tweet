@@ -504,19 +504,23 @@
 - [x] Migración de BD (avatar_url, banner_url, media_urls)
 - [x] Image picker en Flutter
 - [x] ImageUploadService en Flutter
+  - [x] Soporte bytes (MultipartFile.fromBytes) para iOS
+  - [x] Fallback file path (MultipartFile.fromFile) para otros casos
 - [x] ImagePickerWidget
 - [ ] Integrar image picker en perfil de usuario
 - [x] Integrar image picker en crear post
   - [x] Botón de imagen funcional (abre galería del sistema directamente)
   - [x] Selección de hasta 4 imágenes
+  - [x] Captura de bytes (await image.readAsBytes()) para iOS
   - [x] Preview de imágenes con botón eliminar
-  - [x] Upload automático al crear post
+  - [x] Upload con bytes: uploadMedia(file, bytes: bytes)
   - [x] Puede postear solo con imágenes (sin texto)
   - [x] Soporte web (Image.memory) y móvil (Image.file)
   - [x] UX simplificado: un tap para seleccionar imagen
 - [x] Preview de imágenes
 - [x] Manejo de errores básico
 - [x] Soporte multiplataforma (Web, iOS, Android)
+- [ ] Display de imágenes en timeline posts
 - [ ] Tests
 - [x] Commit: "feat: image upload and handling"
 
@@ -528,6 +532,7 @@
 - c66ac9b: fix: rebuild create_post_page and fix ImageUploadService initialization
 - f6a4970: fix: web image support and iOS authentication errors
 - 3ad7986: fix: simplify image picker - open gallery directly
+- 846cbbc: fix: iOS image upload using bytes instead of file path
 
 ### Sprint 4.2.1 - Migración a S3 (Pendiente)
 - [ ] AWS S3 setup
