@@ -284,16 +284,35 @@
 - [x] Commit: "feat: user profile screens"
 
 ### Sprint 2.6 - Navegación & Polish
-- [ ] Bottom navigation bar: home, search, mensajería, notifications, perfil usuario.
+- [x] Bottom navigation bar: home, search, mensajería, notifications, perfil usuario.
 - [x] Tab bar entre pantallas (For You / Following)
 - [x] Backstack funcionando
 - [ ] Deep links (opcional)
-- [ ] Theme switching (light/dark)
+- [x] Theme switching (light/dark)
+  - [x] ThemeProvider con Riverpod
+  - [x] lightTheme y darkTheme (Material3)
+  - [x] SharedPreferences para persistencia
+  - [x] Botón toggle en perfil
+  - [x] Detección automática del tema del sistema (ThemeMode.system)
+  - [x] Ciclo de temas: auto → light → dark → auto
+  - [x] Iconos informativos (brightness_auto, light_mode, dark_mode)
+  - [x] Corrección de colores en todas las pantallas para dark mode
+    - [x] HomePage: AppBar y TabBar con colores del tema
+    - [x] PostCard: avatares, texto, iconos, bordes con tema
+    - [x] PostDetailPage: AppBar, contenido, avatares con tema
+    - [x] ReplyDialog: fondo distintivo, borde, avatares corregidos
+    - [x] UserProfilePage: avatares visibles, botones con tema, fuentes consistentes
 - [ ] Localización (es/en)
 - [x] Error widgets
 - [x] Loading widgets
 - [x] Empty states
 - [x] Commit: "feat: navigation and ui polish"
+- [x] Commit: "feat: Sprint 2.6 - implement bottom navigation bar with 5 tabs" (6f1a7e1)
+- [x] Commit: "feat: Sprint 2.6 - implement light/dark theme system" (a755780)
+- [x] Commit: "fix: dark mode colors in home page and post cards" (c14d3d4)
+- [x] Commit: "fix: dark mode colors in post detail, reply dialog, and user profile" (88d1c63)
+- [x] Commit: "fix: avatar visibility and UI consistency in light/dark modes" (036ce53)
+- [x] Commit: "feat: use system theme preference by default" (68b8f73)
 
 ---
 
