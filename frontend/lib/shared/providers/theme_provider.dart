@@ -29,7 +29,7 @@ class ThemeNotifier extends Notifier<ThemeState> {
   @override
   ThemeState build() {
     _loadTheme();
-    return const ThemeState(themeMode: ThemeMode.light);
+    return const ThemeState(themeMode: ThemeMode.system);
   }
 
   Future<void> _loadTheme() async {
@@ -39,16 +39,26 @@ class ThemeNotifier extends Notifier<ThemeState> {
     if (themeString != null) {
       final themeMode = ThemeMode.values.firstWhere(
         (mode) => mode.toString() == themeString,
-        orElse: () => ThemeMode.light,
+        orElse: () => ThemeMode.system,
       );
       state = state.copyWith(themeMode: themeMode);
     }
   }
 
   Future<void> toggleTheme() async {
-    final newMode = state.themeMode == ThemeMode.light
-        ? ThemeMode.dark
-        : ThemeMode.light;
+    // Cycle: system -> light -> dark -> system
+    final ThemeMode newMode;
+    switch (state.themeMode) {
+      case ThemeMode.system:
+        newMode = ThemeMode.light;
+        break;
+      case ThemeMode.light:
+        newMode = ThemeMode.dark;
+        break;
+      case ThemeMode.dark:
+        newMode = ThemeMode.system;
+        break;
+    }
 
     await setTheme(newMode);
   }

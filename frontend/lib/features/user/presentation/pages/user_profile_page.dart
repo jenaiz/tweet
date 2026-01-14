@@ -56,15 +56,11 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage> {
         actions: [
           if (isOwnProfile)
             IconButton(
-              icon: Icon(
-                ref.watch(themeProvider).themeMode == ThemeMode.light
-                    ? Icons.dark_mode_outlined
-                    : Icons.light_mode_outlined,
-              ),
+              icon: Icon(_getThemeIcon(ref.watch(themeProvider).themeMode)),
               onPressed: () {
                 ref.read(themeProvider.notifier).toggleTheme();
               },
-              tooltip: 'Toggle theme',
+              tooltip: _getThemeTooltip(ref.watch(themeProvider).themeMode),
             ),
         ],
       ),
@@ -202,10 +198,14 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage> {
                     transform: Matrix4.translationValues(0, -40, 0),
                     child: CircleAvatar(
                       radius: 40,
-                      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+                      backgroundColor: Theme.of(
+                        context,
+                      ).scaffoldBackgroundColor,
                       child: CircleAvatar(
                         radius: 36,
-                        backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+                        backgroundColor: Theme.of(
+                          context,
+                        ).colorScheme.surfaceContainerHighest,
                         backgroundImage: profile.avatarUrl != null
                             ? NetworkImage(profile.avatarUrl!)
                             : null,
@@ -216,7 +216,9 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage> {
                                 style: TextStyle(
                                   fontSize: 32,
                                   fontWeight: FontWeight.bold,
-                                  color: Theme.of(context).brightness == Brightness.light
+                                  color:
+                                      Theme.of(context).brightness ==
+                                          Brightness.light
                                       ? Colors.grey[800]
                                       : Colors.white,
                                 ),
@@ -353,9 +355,7 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage> {
           children: [
             TextSpan(
               text: '$count ',
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             TextSpan(
               text: label,
@@ -368,5 +368,27 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage> {
         ),
       ),
     );
+  }
+
+  IconData _getThemeIcon(ThemeMode mode) {
+    switch (mode) {
+      case ThemeMode.system:
+        return Icons.brightness_auto;
+      case ThemeMode.light:
+        return Icons.light_mode_outlined;
+      case ThemeMode.dark:
+        return Icons.dark_mode_outlined;
+    }
+  }
+
+  String _getThemeTooltip(ThemeMode mode) {
+    switch (mode) {
+      case ThemeMode.system:
+        return 'System theme (tap for light)';
+      case ThemeMode.light:
+        return 'Light mode (tap for dark)';
+      case ThemeMode.dark:
+        return 'Dark mode (tap for system)';
+    }
   }
 }
