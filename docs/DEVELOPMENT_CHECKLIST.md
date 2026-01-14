@@ -2,11 +2,12 @@
 
 ## 🎯 Estado Actual del Proyecto
 
-**Última actualización**: 13 de Enero 2026
+**Última actualización**: 14 de Enero 2026
 
 ### ✅ Completado
-- **Backend**: FastAPI completo con autenticación, posts, timeline, likes, follows, replies, reposts, notificaciones
-- **Frontend**: Flutter con auth, timeline con tabs (For You/Following), crear posts, likes, perfiles, follows, replies, reposts, notificaciones
+- **Backend**: FastAPI completo con autenticación, posts, timeline, likes, follows, replies, reposts, notificaciones, búsqueda full-text
+- **Frontend**: Flutter con auth, timeline con tabs (For You/Following), crear posts, likes, perfiles, follows, replies, reposts, notificaciones, búsqueda avanzada
+- **Búsqueda**: Sistema completo con full-text search (PostgreSQL GIN indexes), trending hashtags/posts, tabs diferenciados, debounce
 - **Notificaciones**: Sistema completo con badge en tiempo real, navegación a contenido relacionado
 - **Hashtags & Menciones**: Parser backend + frontend con links funcionales
 - **Reposts**: Sistema completo de reposts estilo Twitter con posts embebidos
@@ -18,10 +19,10 @@
 - **UI/UX**: Algunos detalles de pulido pendientes
 
 ### 📍 Próximos Pasos Recomendados
-1. **Búsqueda Completa** - Búsqueda full-text con trending y autocompletado
-2. **Imágenes** - Upload de avatares, banners y fotos en posts
-3. **Moderación** - Sistema de bloqueos, silenciados y reportes
-4. **Performance** - Caché con Redis, optimización adicional
+1. **Imágenes** - Upload de avatares, banners y fotos en posts
+2. **Moderación** - Sistema de bloqueos, silenciados y reportes
+3. **Performance** - Caché con Redis, optimización adicional
+4. **Temas e i18n** - Dark mode y localización (es/en)
 5. **Deployment** - Docker, CI/CD, producción
 
 ---
@@ -423,22 +424,27 @@
 
 ## 🚀 Fase 4: Avanzados
 
-### Sprint 4.0 - Búsqueda Completa
+### Sprint 4.0 - Búsqueda Completa ✅
 - [x] Full-text search en backend (PostgreSQL)
 - [x] Índices GIN en posts.content
 - [x] Índices en users para búsqueda
 - [x] GET /search endpoint (búsqueda global)
 - [x] GET /search/posts endpoint
+- [x] GET /search/users endpoint
 - [x] GET /search/hashtags endpoint
 - [x] GET /trending/hashtags endpoint
 - [x] GET /trending/posts endpoint
 - [x] Search screen en frontend
-- [x] Tabs para usuarios/posts/hashtags
-- [x] Debounce en búsqueda
-- [ ] Historial de búsquedas (local)
-- [x] Trending section
+- [x] Tabs para usuarios/posts/hashtags con contenido específico
+- [x] Debounce en búsqueda (500ms)
+- [x] Trending section (posts y hashtags)
+- [x] Hashtag tiles con usage_count visible
+- [x] UserModel flexible para UserProfileResponse
+- [x] Fix búsqueda de usuarios (spinner infinito)
+- [x] Diferenciación de contenido por tab sin query
+- [ ] Historial de búsquedas (local storage) - opcional
 - [ ] Tests
-- [ ] Commit: "feat: advanced search functionality"
+- [x] Commits: "feat: Sprint 4.0 backend/frontend", "fix: search providers", "fix: hashtag id conversion", "fix: user search and tab UX" (66efe2d)
 
 ### Sprint 4.1 - Moderación
 - [ ] Modelo Block
