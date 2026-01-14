@@ -79,45 +79,9 @@ class _ImagePickerWidgetState extends State<ImagePickerWidget> {
     widget.onImageSelected(null);
   }
 
-  void _showImageSourceDialog() {
-    showModalBottomSheet(
-      context: context,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.photo_library),
-              title: const Text('Choose from gallery'),
-              onTap: () {
-                Navigator.pop(context);
-                _pickImage(ImageSource.gallery);
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.camera_alt),
-              title: const Text('Take a photo'),
-              onTap: () {
-                Navigator.pop(context);
-                _pickImage(ImageSource.camera);
-              },
-            ),
-            if (_selectedImage != null || widget.initialImageUrl != null)
-              ListTile(
-                leading: const Icon(Icons.delete, color: Colors.red),
-                title: const Text(
-                  'Remove image',
-                  style: TextStyle(color: Colors.red),
-                ),
-                onTap: () {
-                  Navigator.pop(context);
-                  _removeImage();
-                },
-              ),
-          ],
-        ),
-      ),
-    );
+  // Open gallery directly without intermediate dialog
+  void _openGallery() {
+    _pickImage(ImageSource.gallery);
   }
 
   Widget _buildImageDisplay() {
@@ -186,7 +150,7 @@ class _ImagePickerWidgetState extends State<ImagePickerWidget> {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: _showImageSourceDialog,
+      onTap: _openGallery,
       child: Stack(
         children: [
           _buildImageDisplay(),

@@ -3,11 +3,11 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../../auth/providers/auth_provider.dart';
 import '../../providers/post_service.dart';
 import '../../../timeline/providers/timeline_provider.dart';
 import '../../../../core/services/image_upload_service.dart';
-import '../../../../shared/widgets/image_picker_widget.dart';
 
 class CreatePostPage extends ConsumerStatefulWidget {
   const CreatePostPage({super.key});
@@ -269,16 +269,18 @@ class _CreatePostPageState extends ConsumerState<CreatePostPage> {
                 IconButton(
                   icon: Icon(Icons.image_outlined, color: Colors.blue.shade400),
                   onPressed: _selectedImages.length < 4
-                      ? () {
-                          showModalBottomSheet(
-                            context: context,
-                            builder: (context) => ImagePickerWidget(
-                              onImageSelected: (image) {
-                                Navigator.pop(context);
-                                _handleImageSelected(image);
-                              },
-                            ),
+                      ? () async {
+                          // Pick image directly from gallery
+                          final picker = ImagePicker();
+                          final XFile? image = await picker.pickImage(
+                            source: ImageSource.gallery,
+                            maxWidth: 1920,
+                            maxHeight: 1920,
+                            imageQuality: 85,
                           );
+                          if (image != null) {
+                            _handleImageSelected(File(image.path));
+                          }
                         }
                       : null,
                 ),
