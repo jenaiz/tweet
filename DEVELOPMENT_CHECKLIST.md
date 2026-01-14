@@ -27,13 +27,41 @@
   - [x] Add SharedPreferences for persistence
   - [x] Theme toggle button in profile page
   - [x] Material3 design with Twitter color schemes
-- **Commits**: 6f1a7e1 (bottom nav), a755780 (themes)
+  - [x] System theme detection (auto light/dark based on device)
+  - [x] Theme cycling: system → light → dark → system
+- **Commits**: 6f1a7e1 (bottom nav), a755780 (themes), 68b8f73 (system detection)
+
+## Sprint 2.6.1 - Dark Mode Polish ✅ COMPLETED
+- [x] HomePage colors
+  - [x] Remove hardcoded AppBar and TabBar colors
+  - [x] Use theme colors for all text and indicators
+- [x] PostCard colors
+  - [x] Theme colors for borders, avatars, text
+  - [x] Action buttons (reply, repost, like) use theme icons
+  - [x] Avatar initials visible in light mode (grey[800]) and dark (white)
+- [x] PostDetailPage colors
+  - [x] Remove hardcoded white AppBar
+  - [x] Theme colors for avatar, author name, content
+  - [x] Proper text visibility in both modes
+- [x] ReplyDialog improvements
+  - [x] Distinct background for post preview (grey[100]/grey[900])
+  - [x] Border to separate preview section
+  - [x] Avatar background distinct from container
+  - [x] All text using theme colors
+- [x] UserProfilePage consistency
+  - [x] Avatar initials visible in light mode
+  - [x] Follow button using theme colors (not hardcoded black/white)
+  - [x] Stats (followers/following) homogeneous font style
+  - [x] Username, location, website with theme colors
+  - [x] Divider using theme color
+- **Commits**: c14d3d4 (home & cards), 88d1c63 (detail & profile), 036ce53 (avatars & consistency)
 
 ## Current Status
 - **Backend**: Running on localhost:8000 ✅
 - **Frontend**: Running on localhost:8090 ✅
-- **Latest commit**: 68b8f73 - "feat: use system theme preference by default"
-- **Dark Mode**: Fully functional with system detection ✅
+- **Latest commit**: c7581b0 - "docs: update checklist with system theme detection"
+- **Dark Mode**: Fully functional with system detection and complete color consistency ✅
+- **Theme Modes**: Auto (system), Light, Dark - all working perfectly ✅
 
 ## Next Sprint Planning
 - Sprint 2.7 - Direct Messaging (implement MessagesPage functionality)
