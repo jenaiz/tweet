@@ -506,16 +506,22 @@
 - [x] ImageUploadService en Flutter
 - [x] ImagePickerWidget
 - [ ] Integrar image picker en perfil de usuario
-- [ ] Integrar image picker en crear post
-- [ ] Preview de imágenes
-- [ ] Manejo de errores
+- [x] Integrar image picker en crear post
+  - [x] Botón de imagen funcional (abre ImagePickerWidget)
+  - [x] Selección de hasta 4 imágenes
+  - [x] Preview de imágenes con botón eliminar
+  - [x] Upload automático al crear post
+  - [x] Puede postear solo con imágenes (sin texto)
+- [x] Preview de imágenes
+- [x] Manejo de errores básico
 - [ ] Tests
-- [ ] Commit: "feat: image upload and handling"
+- [x] Commit: "feat: image upload and handling"
 
 **Commits:**
 - c600db3: Backend image upload system with local storage
 - be5d87f: Fix avatar_url references after model migration + frontend image services
 - f37f187: Fix profile.avatar_url to user.avatar_url in posts.py
+- 6b35b3b: feat: implement image upload in create post
 
 ### Sprint 4.2.1 - Migración a S3 (Pendiente)
 - [ ] AWS S3 setup
