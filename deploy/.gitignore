@@ -1,0 +1,6 @@
+# Deploy directory - Production files
+.env
+certbot/
+uploads/
+backups/
+*.log

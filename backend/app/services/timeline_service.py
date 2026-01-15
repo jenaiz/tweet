@@ -4,7 +4,7 @@ Timeline service layer
 from sqlalchemy.orm import Session
 from sqlalchemy import and_, or_
 
-from app.models import Post, User, Profile, Follow
+from app.models import Post, User, Profile, Follow, Block, Mute
 
 
 class TimelineService:
@@ -19,6 +19,7 @@ class TimelineService:
     ) -> tuple[list[tuple[Post, User, Profile]], int]:
         """
         Get home timeline (posts from followed users + own posts)
+        Excludes posts from blocked and muted users.
         
         Args:
             db: Database session
@@ -34,6 +35,18 @@ class TimelineService:
             Follow.follower_id == user_id
         ).subquery()
         
+        # Get IDs of blocked users (both ways)
+        blocked_ids = db.query(Block.blocked_id).filter(
+            Block.blocker_id == user_id
+        ).union(
+            db.query(Block.blocker_id).filter(Block.blocked_id == user_id)
+        ).subquery()
+        
+        # Get IDs of muted users
+        muted_ids = db.query(Mute.muted_id).filter(
+            Mute.muter_id == user_id
+        ).subquery()
+        
         # Build query for posts from followed users + own posts
         query = db.query(Post, User, Profile).join(
             User, Post.user_id == User.id
@@ -44,7 +57,11 @@ class TimelineService:
             or_(
                 Post.user_id.in_(following_ids),
                 Post.user_id == user_id
-            )
+            ),
+            # Exclude blocked users
+            ~Post.user_id.in_(blocked_ids),
+            # Exclude muted users
+            ~Post.user_id.in_(muted_ids)
         )
         
         # Get total count
@@ -61,14 +78,17 @@ class TimelineService:
     @staticmethod
     def get_discover_timeline(
         db: Session,
+        user_id: str = None,
         page: int = 1,
         page_size: int = 20
     ) -> tuple[list[tuple[Post, User, Profile]], int]:
         """
         Get discover timeline (posts from all users)
+        If user_id provided, excludes blocked/muted users.
         
         Args:
             db: Database session
+            user_id: Optional current user ID for filtering blocked/muted
             page: Page number
             page_size: Results per page
             
@@ -83,6 +103,25 @@ class TimelineService:
         ).filter(
             Post.is_deleted == False
         )
+        
+        # If user is authenticated, filter blocked/muted users
+        if user_id:
+            # Get IDs of blocked users (both ways)
+            blocked_ids = db.query(Block.blocked_id).filter(
+                Block.blocker_id == user_id
+            ).union(
+                db.query(Block.blocker_id).filter(Block.blocked_id == user_id)
+            ).subquery()
+            
+            # Get IDs of muted users
+            muted_ids = db.query(Mute.muted_id).filter(
+                Mute.muter_id == user_id
+            ).subquery()
+            
+            query = query.filter(
+                ~Post.user_id.in_(blocked_ids),
+                ~Post.user_id.in_(muted_ids)
+            )
         
         # Get total count
         total = query.count()

@@ -1,10 +1,15 @@
+import 'dart:developer' as developer;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../features/auth/providers/auth_provider.dart';
 import '../../providers/user_profile_provider.dart';
 import '../../providers/follow_provider.dart';
 import '../../../timeline/widgets/post_card.dart';
 import '../../../../shared/providers/theme_provider.dart';
+import '../../../../core/services/moderation_service.dart';
+import '../../../../core/services/api_service.dart';
+import '../../../../core/models/report_model.dart';
 
 class UserProfilePage extends ConsumerStatefulWidget {
   final String username;
@@ -61,6 +66,51 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage> {
                 ref.read(themeProvider.notifier).toggleTheme();
               },
               tooltip: _getThemeTooltip(ref.watch(themeProvider).themeMode),
+            ),
+          if (!isOwnProfile && state.user != null)
+            PopupMenuButton<String>(
+              icon: const Icon(Icons.more_vert),
+              onSelected: (value) {
+                if (value == 'block') {
+                  _showBlockDialog(context, state.user!);
+                } else if (value == 'mute') {
+                  _showMuteDialog(context, state.user!);
+                } else if (value == 'report') {
+                  _showReportUserDialog(context, state.user!);
+                }
+              },
+              itemBuilder: (context) => [
+                PopupMenuItem(
+                  value: 'block',
+                  child: Row(
+                    children: [
+                      const Icon(Icons.block, size: 20),
+                      const SizedBox(width: 12),
+                      Text('Block @${state.user!.username}'),
+                    ],
+                  ),
+                ),
+                PopupMenuItem(
+                  value: 'mute',
+                  child: Row(
+                    children: [
+                      const Icon(Icons.volume_off, size: 20),
+                      const SizedBox(width: 12),
+                      Text('Mute @${state.user!.username}'),
+                    ],
+                  ),
+                ),
+                PopupMenuItem(
+                  value: 'report',
+                  child: Row(
+                    children: [
+                      const Icon(Icons.flag, size: 20),
+                      const SizedBox(width: 12),
+                      Text('Report @${state.user!.username}'),
+                    ],
+                  ),
+                ),
+              ],
             ),
         ],
       ),
@@ -161,8 +211,13 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage> {
     UserProfileState state,
     bool isOwnProfile,
   ) {
-    final profile = state.user?.profile;
-    if (profile == null) return const SizedBox.shrink();
+    // For own profile, use authProvider data (always fresh after edits)
+    // For other profiles, use userProfileProvider data
+    final currentUser = ref.watch(authProvider).user;
+    final profile = isOwnProfile ? currentUser?.profile : state.user?.profile;
+    final user = isOwnProfile ? currentUser : state.user;
+
+    if (profile == null || user == null) return const SizedBox.shrink();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -211,7 +266,7 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage> {
                             : null,
                         child: profile.avatarUrl == null
                             ? Text(
-                                (profile.displayName ?? state.user!.username)[0]
+                                (profile.displayName ?? user.username)[0]
                                     .toUpperCase(),
                                 style: TextStyle(
                                   fontSize: 32,
@@ -228,23 +283,22 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage> {
                     ),
                   ),
 
-                  // Follow Button
-                  if (!isOwnProfile)
-                    _buildFollowButton(state.user!.username, profile),
+                  // Follow Button (Edit Profile moved to Settings)
+                  if (!isOwnProfile) _buildFollowButton(user.username, profile),
                 ],
               ),
 
               // User Info
               const SizedBox(height: 8),
               Text(
-                profile.displayName ?? state.user!.username,
+                profile.displayName ?? user.username,
                 style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               Text(
-                '@${state.user!.username}',
+                '@${user.username}',
                 style: TextStyle(
                   fontSize: 15,
                   color: Theme.of(context).textTheme.bodySmall?.color,
@@ -389,6 +443,254 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage> {
         return 'Light mode (tap for dark)';
       case ThemeMode.dark:
         return 'Dark mode (tap for system)';
+    }
+  }
+
+  // ==================== Moderation Actions ====================
+
+  void _showBlockDialog(BuildContext context, dynamic user) {
+    developer.log(
+      'Block dialog opened: userId=${user.id}, username=${user.username}, userType=${user.runtimeType}',
+      name: 'UserProfilePage._showBlockDialog',
+    );
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Block User'),
+        content: Text('Are you sure you want to block @${user.username}?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () async {
+              Navigator.of(context).pop();
+              await _blockUser(user.id, user.username);
+            },
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('Block'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _blockUser(String userId, String username) async {
+    try {
+      print('🔴 BLOCK USER - userId: $userId, username: $username');
+      developer.log(
+        'Attempting to block user: userId=$userId, username=$username',
+        name: 'UserProfilePage._blockUser',
+      );
+
+      final moderationService = ModerationService(ApiService());
+      await moderationService.blockUser(userId);
+
+      print('✅ BLOCK USER SUCCESS');
+      developer.log(
+        'User blocked successfully: $username',
+        name: 'UserProfilePage._blockUser',
+      );
+
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Blocked @$username')));
+        // Navigate back after blocking
+        Navigator.of(context).pop();
+      }
+    } catch (e, stackTrace) {
+      developer.log(
+        'Error blocking user: $e',
+        name: 'UserProfilePage._blockUser',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error blocking user: $e')));
+      }
+    }
+  }
+
+  void _showMuteDialog(BuildContext context, dynamic user) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Mute User'),
+        content: Text('Are you sure you want to mute @${user.username}?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () async {
+              Navigator.of(context).pop();
+              await _muteUser(user.id, user.username);
+            },
+            child: const Text('Mute'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _muteUser(String userId, String username) async {
+    try {
+      developer.log(
+        'Attempting to mute user: userId=$userId, username=$username',
+        name: 'UserProfilePage._muteUser',
+      );
+
+      final moderationService = ModerationService(ApiService());
+      await moderationService.muteUser(userId);
+
+      developer.log(
+        'User muted successfully: $username',
+        name: 'UserProfilePage._muteUser',
+      );
+
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Muted @$username')));
+      }
+    } catch (e, stackTrace) {
+      developer.log(
+        'Error muting user: $e',
+        name: 'UserProfilePage._muteUser',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error muting user: $e')));
+      }
+    }
+  }
+
+  void _showReportUserDialog(BuildContext context, dynamic user) {
+    ReportReason? selectedReason;
+    final additionalInfoController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: Text('Report @${user.username}'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Select a reason:'),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<ReportReason>(
+                  value: selectedReason,
+                  decoration: const InputDecoration(
+                    border: OutlineInputBorder(),
+                    hintText: 'Choose reason',
+                  ),
+                  items: ReportReason.values.map((reason) {
+                    return DropdownMenuItem(
+                      value: reason,
+                      child: Text(reason.displayName),
+                    );
+                  }).toList(),
+                  onChanged: (value) {
+                    setState(() {
+                      selectedReason = value;
+                    });
+                  },
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: additionalInfoController,
+                  decoration: const InputDecoration(
+                    border: OutlineInputBorder(),
+                    labelText: 'Additional information (optional)',
+                    hintText: 'Provide more details...',
+                  ),
+                  maxLines: 3,
+                  maxLength: 1000,
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: selectedReason == null
+                  ? null
+                  : () async {
+                      Navigator.of(context).pop();
+                      await _reportUser(
+                        user.id,
+                        user.username,
+                        selectedReason!,
+                        additionalInfoController.text,
+                      );
+                    },
+              child: const Text('Report'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _reportUser(
+    String userId,
+    String username,
+    ReportReason reason,
+    String additionalInfo,
+  ) async {
+    try {
+      developer.log(
+        'Attempting to report user: userId=$userId, username=$username, reason=$reason',
+        name: 'UserProfilePage._reportUser',
+      );
+
+      final moderationService = ModerationService(ApiService());
+      final request = ReportCreateRequest(
+        reportedEntityType: ReportEntityType.user,
+        reportedEntityId: userId,
+        reason: reason,
+        additionalInfo: additionalInfo.isNotEmpty ? additionalInfo : null,
+      );
+
+      await moderationService.createReport(request);
+
+      developer.log(
+        'User reported successfully: $username',
+        name: 'UserProfilePage._reportUser',
+      );
+
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Reported @$username')));
+      }
+    } catch (e, stackTrace) {
+      developer.log(
+        'Error reporting user: $e',
+        name: 'UserProfilePage._reportUser',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error reporting user: $e')));
+      }
     }
   }
 }

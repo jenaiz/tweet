@@ -1,7 +1,7 @@
 """
 User endpoints
 """
-from fastapi import APIRouter, Depends, HTTPException, status, Query
+from fastapi import APIRouter, Depends, HTTPException, status, Query, UploadFile, File
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -14,6 +14,7 @@ from app.schemas.user import (
 )
 from app.dependencies import get_current_user
 from app.services.user_service import UserService
+from app.services.image_service import ImageService
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
@@ -62,7 +63,7 @@ async def get_user_profile(
         bio=profile.bio,
         location=profile.location,
         website=profile.website,
-        avatar_url=profile.user.avatar_url,
+        avatar_url=user.avatar_url,
         banner_url=profile.banner_url,
         followers_count=profile.followers_count,
         following_count=profile.following_count,
@@ -97,6 +98,9 @@ async def update_my_profile(
     # Update profile
     profile = UserService.update_profile(db, str(current_user.id), update_data)
     
+    # Refresh user to get updated avatar_url if it was changed
+    db.refresh(current_user)
+    
     return UserProfileResponse(
         id=str(current_user.id),
         username=current_user.username,
@@ -104,7 +108,7 @@ async def update_my_profile(
         bio=profile.bio,
         location=profile.location,
         website=profile.website,
-        avatar_url=profile.avatar_url,
+        avatar_url=current_user.avatar_url,
         banner_url=profile.banner_url,
         followers_count=profile.followers_count,
         following_count=profile.following_count,
@@ -153,3 +157,104 @@ async def search_users(
         page_size=page_size,
         has_more=has_more
     )
+
+
+@router.post("/me/avatar", response_model=UserProfileResponse)
+async def upload_avatar(
+    file: UploadFile = File(...),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """
+    Upload/update user avatar image
+    
+    - **file**: Image file (JPEG, PNG, WEBP, max 5MB)
+    
+    Returns updated user profile with new avatar URL.
+    """
+    # Validate file
+    if not file.content_type or not file.content_type.startswith('image/'):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="File must be an image"
+        )
+    
+    # Upload image
+    image_url = await ImageService.upload_image(file, image_type="avatar")
+    
+    # Update user with new avatar URL
+    profile = UserService.update_profile(
+        db, 
+        str(current_user.id), 
+        {"avatar_url": image_url}
+    )
+    
+    # Refresh user to get updated avatar_url
+    db.refresh(current_user)
+    
+    return UserProfileResponse(
+        id=str(current_user.id),
+        username=current_user.username,
+        display_name=profile.display_name,
+        bio=profile.bio,
+        location=profile.location,
+        website=profile.website,
+        avatar_url=current_user.avatar_url,
+        banner_url=profile.banner_url,
+        followers_count=profile.followers_count,
+        following_count=profile.following_count,
+        posts_count=profile.posts_count,
+        is_verified=current_user.is_verified,
+        created_at=current_user.created_at
+    )
+
+
+@router.post("/me/banner", response_model=UserProfileResponse)
+async def upload_banner(
+    file: UploadFile = File(...),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """
+    Upload/update user banner image
+    
+    - **file**: Image file (JPEG, PNG, WEBP, max 5MB)
+    
+    Returns updated user profile with new banner URL.
+    """
+    # Validate file
+    if not file.content_type or not file.content_type.startswith('image/'):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="File must be an image"
+        )
+    
+    # Upload image
+    image_url = await ImageService.upload_image(file, image_type="banner")
+    
+    # Update profile with new banner URL
+    profile = UserService.update_profile(
+        db, 
+        str(current_user.id), 
+        {"banner_url": image_url}
+    )
+    
+    # Refresh user to get updated info
+    db.refresh(current_user)
+    
+    return UserProfileResponse(
+        id=str(current_user.id),
+        username=current_user.username,
+        display_name=profile.display_name,
+        bio=profile.bio,
+        location=profile.location,
+        website=profile.website,
+        avatar_url=current_user.avatar_url,
+        banner_url=profile.banner_url,
+        followers_count=profile.followers_count,
+        following_count=profile.following_count,
+        posts_count=profile.posts_count,
+        is_verified=current_user.is_verified,
+        created_at=current_user.created_at
+    )
+

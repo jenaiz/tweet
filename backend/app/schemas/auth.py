@@ -2,6 +2,23 @@
 Authentication schemas (Pydantic models)
 """
 from pydantic import BaseModel, EmailStr, Field
+from typing import Optional
+from datetime import datetime
+
+
+class ProfileResponse(BaseModel):
+    """Schema for profile information in user response"""
+    display_name: Optional[str] = None
+    bio: Optional[str] = None
+    location: Optional[str] = None
+    website: Optional[str] = None
+    avatar_url: Optional[str] = None
+    banner_url: Optional[str] = None
+    followers_count: int = 0
+    following_count: int = 0
+    posts_count: int = 0
+    is_followed_by_user: bool = False
+    is_following_user: bool = False
 
 
 class UserRegister(BaseModel):
@@ -37,6 +54,8 @@ class UserResponse(BaseModel):
     username: str
     display_name: str | None
     is_verified: bool
+    profile: Optional[ProfileResponse] = None
+    created_at: datetime
     
     class Config:
         from_attributes = True

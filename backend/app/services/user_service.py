@@ -39,6 +39,7 @@ class UserService:
             db: Database session
             user_id: User ID
             profile_data: Dictionary with profile fields to update
+                         Can include 'avatar_url' which will update User model
             
         Returns:
             Updated profile
@@ -48,6 +49,8 @@ class UserService:
             "fields": list(profile_data.keys())
         })
         
+        # Get user and profile
+        user = db.query(User).filter(User.id == user_id).first()
         profile = db.query(Profile).filter(Profile.user_id == user_id).first()
         
         if not profile:
@@ -56,13 +59,22 @@ class UserService:
             profile = Profile(user_id=user_id)
             db.add(profile)
         
-        # Update only provided fields
+        # Separate user fields from profile fields
+        user_fields = {'avatar_url'}
+        
+        # Update user fields
+        for field in user_fields:
+            if field in profile_data and profile_data[field] is not None:
+                setattr(user, field, profile_data[field])
+        
+        # Update profile fields (excluding user fields)
         for field, value in profile_data.items():
-            if value is not None:
+            if field not in user_fields and value is not None:
                 setattr(profile, field, value)
         
         db.commit()
         db.refresh(profile)
+        db.refresh(user)
         logger.info(f"Profile updated successfully for user {user_id}")
         return profile
     

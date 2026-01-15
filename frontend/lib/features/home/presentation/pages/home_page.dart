@@ -35,13 +35,22 @@ class _HomePageState extends ConsumerState<HomePage>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.menu),
+          onPressed: () {
+            // Find the parent scaffold (MainScaffold) and open its drawer
+            final scaffoldState = context.findAncestorStateOfType<ScaffoldState>();
+            if (scaffoldState?.hasDrawer == true) {
+              scaffoldState!.openDrawer();
+            }
+          },
+        ),
         title: const Text(
           'Home',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         elevation: 0,
         centerTitle: true,
-        automaticallyImplyLeading: false, // No back button in main tab
         bottom: TabBar(
           controller: _tabController,
           indicatorWeight: 3,

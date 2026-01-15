@@ -137,9 +137,14 @@ class AuthService {
   // Get Current User
   Future<UserModel> getCurrentUser() async {
     try {
+      print('getCurrentUser - Calling ${ApiConstants.me}');
       final response = await _apiService.get(ApiConstants.me);
+      print('getCurrentUser - Response status: ${response.statusCode}');
+      print('getCurrentUser - Response data: ${response.data}');
       return UserModel.fromJson(response.data);
     } on DioException catch (e) {
+      print('getCurrentUser - Error: ${e.message}');
+      print('getCurrentUser - Status code: ${e.response?.statusCode}');
       throw _handleError(e);
     }
   }

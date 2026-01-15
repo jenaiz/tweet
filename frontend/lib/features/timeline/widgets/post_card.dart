@@ -4,12 +4,16 @@ import 'package:go_router/go_router.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import '../../../core/models/post_model.dart';
 import '../../../widgets/rich_text_post.dart';
+import '../../../core/services/moderation_service.dart';
+import '../../../core/services/api_service.dart';
+import '../../../core/models/report_model.dart';
 import '../../posts/providers/like_provider.dart';
 import '../../posts/providers/repost_provider.dart';
 import '../../posts/presentation/widgets/reply_bottom_sheet.dart';
 import '../../posts/presentation/pages/post_detail_page.dart';
 import '../providers/timeline_provider.dart';
 import '../providers/discover_timeline_provider.dart';
+import '../../auth/providers/auth_provider.dart';
 
 class PostCard extends ConsumerWidget {
   final PostModel post;
@@ -124,7 +128,7 @@ class PostCard extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Header (show original author if repost)
-                      _buildHeader(context, isRepost),
+                      _buildHeader(context, ref, isRepost),
                       const SizedBox(height: 4),
 
                       // Content (show original content if repost)
@@ -165,7 +169,7 @@ class PostCard extends ConsumerWidget {
     );
   }
 
-  Widget _buildHeader(BuildContext context, bool isRepost) {
+  Widget _buildHeader(BuildContext context, WidgetRef ref, bool isRepost) {
     final displayPost = (isRepost && post.repostedPost != null)
         ? post.repostedPost!
         : post;
@@ -223,7 +227,14 @@ class PostCard extends ConsumerWidget {
           icon: const Icon(Icons.more_horiz),
           iconSize: 20,
           color: Theme.of(context).iconTheme.color,
-          onPressed: () {},
+          onPressed: () {
+            final currentUser = ref.read(authProvider).user;
+            final isOwnPost = currentUser?.id == displayPost.userId;
+
+            if (!isOwnPost) {
+              _showPostMenuBottomSheet(context, displayPost);
+            }
+          },
         ),
       ],
     );
@@ -465,5 +476,132 @@ class _ActionButton extends StatelessWidget {
       return '${(count / 1000).toStringAsFixed(1)}K';
     }
     return count.toString();
+  }
+}
+
+// ==================== Global Moderation Functions ====================
+
+void _showPostMenuBottomSheet(BuildContext context, PostModel post) {
+  showModalBottomSheet(
+    context: context,
+    builder: (context) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            leading: const Icon(Icons.flag),
+            title: const Text('Report Post'),
+            onTap: () {
+              Navigator.of(context).pop();
+              _showReportPostDialog(context, post);
+            },
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+void _showReportPostDialog(BuildContext context, PostModel post) {
+  ReportReason? selectedReason;
+  final additionalInfoController = TextEditingController();
+
+  showDialog(
+    context: context,
+    builder: (context) => StatefulBuilder(
+      builder: (context, setState) => AlertDialog(
+        title: const Text('Report Post'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Select a reason:'),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<ReportReason>(
+                value: selectedReason,
+                decoration: const InputDecoration(
+                  border: OutlineInputBorder(),
+                  hintText: 'Choose reason',
+                ),
+                items: ReportReason.values.map((reason) {
+                  return DropdownMenuItem(
+                    value: reason,
+                    child: Text(reason.displayName),
+                  );
+                }).toList(),
+                onChanged: (value) {
+                  setState(() {
+                    selectedReason = value;
+                  });
+                },
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: additionalInfoController,
+                decoration: const InputDecoration(
+                  border: OutlineInputBorder(),
+                  labelText: 'Additional information (optional)',
+                  hintText: 'Provide more details...',
+                ),
+                maxLines: 3,
+                maxLength: 1000,
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: selectedReason == null
+                ? null
+                : () async {
+                    Navigator.of(context).pop();
+                    await _reportPost(
+                      context,
+                      post.id,
+                      selectedReason!,
+                      additionalInfoController.text,
+                    );
+                  },
+            child: const Text('Report'),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+Future<void> _reportPost(
+  BuildContext context,
+  String postId,
+  ReportReason reason,
+  String additionalInfo,
+) async {
+  try {
+    final moderationService = ModerationService(ApiService());
+    final request = ReportCreateRequest(
+      reportedEntityType: ReportEntityType.post,
+      reportedEntityId: postId,
+      reason: reason,
+      additionalInfo: additionalInfo.isNotEmpty ? additionalInfo : null,
+    );
+
+    await moderationService.createReport(request);
+
+    if (context.mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Post reported')));
+    }
+  } catch (e) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error reporting post: $e')));
+    }
   }
 }

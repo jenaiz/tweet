@@ -25,7 +25,7 @@ class _ReplyBottomSheetState extends ConsumerState<ReplyBottomSheet> {
   final FocusNode _focusNode = FocusNode();
   final ImageUploadService _imageUploadService = ImageUploadService();
   final ImagePicker _picker = ImagePicker();
-  
+
   final List<File> _selectedImages = [];
   final List<Uint8List> _selectedImageBytes = [];
   final List<String> _uploadedImageUrls = [];
@@ -61,7 +61,7 @@ class _ReplyBottomSheetState extends ConsumerState<ReplyBottomSheet> {
       if (image != null) {
         final file = File(image.path);
         final bytes = await image.readAsBytes();
-        
+
         setState(() {
           _selectedImages.add(file);
           _selectedImageBytes.add(bytes);
@@ -114,10 +114,14 @@ class _ReplyBottomSheetState extends ConsumerState<ReplyBottomSheet> {
       }
 
       // Create reply
-      final reply = await ref.read(replyProvider.notifier).createReply(
+      final reply = await ref
+          .read(replyProvider.notifier)
+          .createReply(
             postId: widget.parentPost.id,
             content: content,
-            mediaUrls: _uploadedImageUrls.isNotEmpty ? _uploadedImageUrls : null,
+            mediaUrls: _uploadedImageUrls.isNotEmpty
+                ? _uploadedImageUrls
+                : null,
           );
 
       // Update the parent post's reply count in timelines
@@ -154,9 +158,11 @@ class _ReplyBottomSheetState extends ConsumerState<ReplyBottomSheet> {
   Widget build(BuildContext context) {
     final charCount = _contentController.text.length;
     final isOverLimit = charCount > 280;
-    final canSubmit = !_isSubmitting &&
+    final canSubmit =
+        !_isSubmitting &&
         !isOverLimit &&
-        (_contentController.text.trim().isNotEmpty || _selectedImages.isNotEmpty);
+        (_contentController.text.trim().isNotEmpty ||
+            _selectedImages.isNotEmpty);
 
     return Container(
       height: MediaQuery.of(context).size.height * 0.85,
@@ -186,9 +192,9 @@ class _ReplyBottomSheetState extends ConsumerState<ReplyBottomSheet> {
                 const Spacer(),
                 Text(
                   'Reply',
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 const Spacer(),
                 TextButton(
@@ -196,8 +202,18 @@ class _ReplyBottomSheetState extends ConsumerState<ReplyBottomSheet> {
                   style: TextButton.styleFrom(
                     backgroundColor: canSubmit
                         ? const Color(0xFF1DA1F2)
-                        : Colors.grey.shade300,
+                        : (Theme.of(context).brightness == Brightness.dark
+                              ? Colors.grey.shade800
+                              : Colors.grey.shade300),
                     foregroundColor: Colors.white,
+                    disabledBackgroundColor:
+                        Theme.of(context).brightness == Brightness.dark
+                        ? Colors.grey.shade800
+                        : Colors.grey.shade300,
+                    disabledForegroundColor:
+                        Theme.of(context).brightness == Brightness.dark
+                        ? Colors.grey.shade600
+                        : Colors.grey.shade500,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20),
                     ),
@@ -230,25 +246,52 @@ class _ReplyBottomSheetState extends ConsumerState<ReplyBottomSheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Parent post
-                  _buildParentPost(),
-                  
-                  const SizedBox(height: 16),
-                  
-                  // Reply indicator
-                  Row(
-                    children: [
-                      Container(
-                        width: 2,
-                        height: 24,
-                        color: Colors.grey.shade400,
-                        margin: const EdgeInsets.only(left: 20),
-                      ),
-                    ],
+                  // Parent post with reply line
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Avatar and connecting line
+                        Column(
+                          children: [
+                            CircleAvatar(
+                              radius: 20,
+                              backgroundColor: Colors.grey.shade300,
+                              backgroundImage:
+                                  widget.parentPost.authorAvatarUrl != null
+                                  ? NetworkImage(
+                                      widget.parentPost.authorAvatarUrl!,
+                                    )
+                                  : null,
+                              child: widget.parentPost.authorAvatarUrl == null
+                                  ? Text(
+                                      widget.parentPost.authorDisplayName[0]
+                                          .toUpperCase(),
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    )
+                                  : null,
+                            ),
+                            const SizedBox(height: 4),
+                            Expanded(
+                              child: Container(
+                                width: 2,
+                                color: Colors.grey.shade400,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                          ],
+                        ),
+                        const SizedBox(width: 12),
+                        // Post content
+                        Expanded(child: _buildParentPostContent()),
+                      ],
+                    ),
                   ),
-                  
+
                   const SizedBox(height: 8),
-                  
+
                   // Replying to
                   Padding(
                     padding: const EdgeInsets.only(left: 8),
@@ -260,9 +303,9 @@ class _ReplyBottomSheetState extends ConsumerState<ReplyBottomSheet> {
                       ),
                     ),
                   ),
-                  
+
                   const SizedBox(height: 16),
-                  
+
                   // Reply text field
                   TextField(
                     controller: _contentController,
@@ -278,7 +321,7 @@ class _ReplyBottomSheetState extends ConsumerState<ReplyBottomSheet> {
                     style: const TextStyle(fontSize: 16),
                     onChanged: (_) => setState(() {}),
                   ),
-                  
+
                   // Image previews
                   if (_selectedImages.isNotEmpty) ...[
                     const SizedBox(height: 16),
@@ -313,9 +356,9 @@ class _ReplyBottomSheetState extends ConsumerState<ReplyBottomSheet> {
                   onPressed: _selectedImages.length < 4 ? _pickImage : null,
                   tooltip: 'Add image',
                 ),
-                
+
                 const Spacer(),
-                
+
                 // Character count
                 Text(
                   '$charCount/280',
@@ -332,100 +375,61 @@ class _ReplyBottomSheetState extends ConsumerState<ReplyBottomSheet> {
     );
   }
 
-  Widget _buildParentPost() {
-    return Row(
+  Widget _buildParentPostContent() {
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Avatar
-        CircleAvatar(
-          radius: 20,
-          backgroundColor: Colors.grey.shade300,
-          backgroundImage: widget.parentPost.authorAvatarUrl != null
-              ? NetworkImage(widget.parentPost.authorAvatarUrl!)
-              : null,
-          child: widget.parentPost.authorAvatarUrl == null
-              ? Text(
-                  widget.parentPost.authorDisplayName[0].toUpperCase(),
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                  ),
-                )
-              : null,
+        // Author info
+        Row(
+          children: [
+            Text(
+              widget.parentPost.authorDisplayName,
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+            ),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                '@${widget.parentPost.authorUsername}',
+                style: TextStyle(color: Colors.grey.shade600, fontSize: 15),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const SizedBox(width: 4),
+            Text(
+              '· ${timeago.format(widget.parentPost.createdAt)}',
+              style: TextStyle(color: Colors.grey.shade600, fontSize: 15),
+            ),
+          ],
         ),
-        
-        const SizedBox(width: 12),
-        
-        // Content
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Author info
-              Row(
-                children: [
-                  Text(
-                    widget.parentPost.authorDisplayName,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 15,
-                    ),
+
+        const SizedBox(height: 4),
+
+        // Post content
+        Text(widget.parentPost.content, style: const TextStyle(fontSize: 15)),
+
+        // Media if present
+        if (widget.parentPost.mediaUrls != null &&
+            widget.parentPost.mediaUrls!.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Image.network(
+              widget.parentPost.mediaUrls!.first,
+              width: double.infinity,
+              height: 200,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                return Container(
+                  height: 200,
+                  color: Colors.grey.shade300,
+                  child: const Center(
+                    child: Icon(Icons.broken_image, size: 40),
                   ),
-                  const SizedBox(width: 4),
-                  Flexible(
-                    child: Text(
-                      '@${widget.parentPost.authorUsername}',
-                      style: TextStyle(
-                        color: Colors.grey.shade600,
-                        fontSize: 15,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    '· ${timeago.format(widget.parentPost.createdAt)}',
-                    style: TextStyle(
-                      color: Colors.grey.shade600,
-                      fontSize: 15,
-                    ),
-                  ),
-                ],
-              ),
-              
-              const SizedBox(height: 4),
-              
-              // Post content
-              Text(
-                widget.parentPost.content,
-                style: const TextStyle(fontSize: 15),
-              ),
-              
-              // Media if present
-              if (widget.parentPost.mediaUrls != null &&
-                  widget.parentPost.mediaUrls!.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Image.network(
-                    widget.parentPost.mediaUrls!.first,
-                    width: double.infinity,
-                    height: 200,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Container(
-                        height: 200,
-                        color: Colors.grey.shade300,
-                        child: const Center(
-                          child: Icon(Icons.broken_image, size: 40),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ],
+                );
+              },
+            ),
           ),
-        ),
+        ],
       ],
     );
   }
@@ -464,11 +468,7 @@ class _ReplyBottomSheetState extends ConsumerState<ReplyBottomSheet> {
                     color: Colors.black.withOpacity(0.6),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
-                    Icons.close,
-                    color: Colors.white,
-                    size: 16,
-                  ),
+                  child: const Icon(Icons.close, color: Colors.white, size: 16),
                 ),
               ),
             ),

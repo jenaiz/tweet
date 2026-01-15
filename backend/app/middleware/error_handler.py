@@ -39,6 +39,13 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
             "type": error["type"]
         })
     
+    # Log detailed validation errors
+    logger.warning(f"Validation error: {len(errors)} errors")
+    logger.warning(f"Request path: {request.url.path}")
+    logger.warning(f"Request method: {request.method}")
+    for idx, error in enumerate(errors, 1):
+        logger.warning(f"  Error {idx}: field='{error['field']}', message='{error['message']}', type='{error['type']}'")
+    
     logger.warning(
         f"Validation error: {len(errors)} errors",
         extra={

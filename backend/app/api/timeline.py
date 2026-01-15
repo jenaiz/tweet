@@ -65,12 +65,14 @@ async def get_discover_timeline(
     
     Shows posts from all users to discover new people to follow.
     Ordered by creation time (newest first).
+    Excludes posts from blocked and muted users.
     
     - **page**: Page number (starts at 1)
     - **page_size**: Results per page (max 100)
     """
     results, total = TimelineService.get_discover_timeline(
         db=db,
+        user_id=str(current_user.id),  # Added user_id for filtering
         page=page,
         page_size=page_size
     )

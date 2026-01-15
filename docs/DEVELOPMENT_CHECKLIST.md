@@ -2,29 +2,84 @@
 
 ## 🎯 Estado Actual del Proyecto
 
-**Última actualización**: 15 de Enero 2026
+**Última actualización**: 15 de Enero 2026 - 21:15
 
 ### ✅ Completado
-- **Backend**: FastAPI completo con autenticación, posts, timeline, likes, follows, replies, reposts, notificaciones, búsqueda full-text
-- **Frontend**: Flutter con auth, timeline con tabs (For You/Following), crear posts, likes, perfiles, follows, replies, reposts, notificaciones, búsqueda avanzada
+- **Backend**: FastAPI completo con autenticación, posts, timeline, likes, follows, replies, reposts, notificaciones, búsqueda full-text, imágenes, moderación (block, mute, report) **con logs detallados**
+- **Frontend**: Flutter con auth, timeline con tabs (For You/Following), crear posts, likes, perfiles, follows, replies, reposts, notificaciones, búsqueda avanzada, edición de perfil completa con imágenes, sistema de moderación **con logs detallados y menú corregido**
+- **Settings & Navigation**: ✅ **Sprint 4.1b COMPLETADO** - Drawer lateral con navegación completa, Settings page jerárquica con categorías (Account, Privacy & Safety, Appearance, About), páginas de moderación mejoradas con badges 🚫🔇 y empty states, icono de drawer funcional en HomePage
 - **Búsqueda**: Sistema completo con full-text search (PostgreSQL GIN indexes), trending hashtags/posts, tabs diferenciados, debounce
 - **Notificaciones**: Sistema completo con badge en tiempo real, navegación a contenido relacionado
 - **Hashtags & Menciones**: Parser backend + frontend con links funcionales
 - **Reposts**: Sistema completo de reposts estilo Twitter con posts embebidos
-- **Imágenes**: Sistema completo de upload en posts y replies (hasta 4 imágenes por post/reply)
-- **Testing**: 75.32% code coverage, 103/106 tests passing (97.2% success rate)
+- **Imágenes**: Sistema completo de upload en posts y replies (hasta 4 imágenes por post/reply) + avatares y banners en perfiles
+- **Edición de Perfil**: Upload de avatar/banner, edición de display_name, bio, location, website, precarga de datos, refresh automático (botón Edit Profile removido del perfil, se moverá a Settings en futuro)
+- **Moderación**: Sistema completo de block/mute/report con timeline filtering, páginas de gestión mejoradas con badges, botones unblock/unmute, dialogs de confirmación, opciones de moderación movidas a Settings
+- **Logs de Moderación**: 
+  - Backend: Logs detallados en endpoints de block/unblock/mute/unmute/report con IDs de usuarios y resultados
+  - Frontend: Logs detallados en ModerationService con URLs completas, payloads, respuestas y códigos de estado
+  - Frontend: Logs en UserProfilePage en métodos _blockUser, _muteUser, _reportUser con userId, username y stacktraces de errores
+- **Testing**: 75.32% code coverage, 103/106 tests passing (97.2% success rate), 28 tests adicionales de moderación
 - **Infraestructura**: PostgreSQL con índices optimizados, backend en localhost:8000, frontend en localhost:8090
 - **Datos de prueba**: 6 usuarios (demouser + alice, bob, carol, david, emma), posts limpios
 
+### 🔧 Mejoras Recientes (15-Ene-2026 21:15) - ✅ Sprint 4.1b COMPLETADO
+- ✅ **MainDrawer creado y funcional**: Header con avatar/display_name/@username del usuario actual, stats de followers/following, navegación completa (Home, Profile, Notifications, Search), opciones (Settings, About), logout con confirmación
+- ✅ **Settings page jerárquica implementada**: 
+  - Account (Coming Soon): Change Username, Change Email marcados para futuro
+  - Privacy & Safety: Moderation con info explicativa sobre diferencias Block vs Mute
+  - Appearance: Dark Mode toggle funcional
+  - About: Versión 1.0.0, stack tecnológico (Flutter, FastAPI, PostgreSQL), enlaces opcionales
+- ✅ **UserProfilePage limpiado**: Removido botón "Edit Profile", removido menú de tres puntos con opciones "Blocked Users/Muted Users/My Reports" del perfil propio (ahora solo en Settings)
+- ✅ **Páginas de moderación mejoradas**:
+  - BlockedUsersPage: Badge 🚫 Blocked (rojo) en avatar y título, botón Unblock, Cards con diseño consistente, empty state con icono 80px y descripción
+  - MutedUsersPage: Badge 🔇 Muted (naranja) en avatar y título, botón Unmute, Cards con diseño consistente, empty state con icono 80px y descripción
+- ✅ **Router actualizado**: Rutas /settings, /settings/moderation, /settings/about, rutas legacy /blocked-users y /muted-users mantenidas
+- ✅ **Drawer integrado en MainScaffold**: GlobalKey configurado, icono hamburger ☰ visible y funcional en HomePage usando findAncestorStateOfType
+- ✅ **Sin errores de compilación**: Todas las importaciones corregidas, types ajustados
+
 ### 🚧 En Progreso
-- **UI/UX**: Algunos detalles de pulido pendientes
+- Ninguno
 
 ### 📍 Próximos Pasos Recomendados
-1. **Imágenes en perfiles** - Upload de avatares y banners
-2. **Moderación** - Sistema de bloqueos, silenciados y reportes
-3. **Performance** - Caché con Redis, optimización adicional
-4. **Temas e i18n** - Dark mode y localización (es/en)
-5. **Deployment** - Docker, CI/CD, producción
+
+#### ~~Sprint 4.1b - Settings y Moderación~~ ✅ COMPLETADO
+#### ~~Sprint 4.1b - Settings y Moderación~~ ✅ COMPLETADO
+
+**Resumen**: Sistema de navegación reorganizado con drawer lateral, Settings page jerárquica, y opciones de moderación movidas desde el perfil a Settings.
+
+**Flujo de navegación final:**
+```
+☰ Drawer (desde Home) → Settings → Privacy & Safety → Moderation → Blocked/Muted Users
+Profile (propio) → Solo dark mode toggle, sin menú de moderación
+Profile (otros) → ⋮ → Block/Mute/Report
+```
+
+**Archivos creados (5):**
+- ✅ `lib/shared/widgets/main_drawer.dart` - Drawer lateral con navegación y logout
+- ✅ `lib/features/settings/presentation/pages/settings_page.dart` - Página principal de Settings
+- ✅ `lib/features/settings/presentation/pages/moderation_settings_page.dart` - Subpágina de moderación
+- ✅ `lib/features/settings/presentation/pages/about_page.dart` - Info de la app
+- ✅ `lib/features/settings/presentation/widgets/settings_tile.dart` - Widget reutilizable para items
+
+**Archivos modificados (5):**
+- ✅ `lib/router.dart` - Rutas /settings/* añadidas
+- ✅ `lib/core/widgets/main_scaffold.dart` - Drawer integrado con GlobalKey
+- ✅ `lib/features/home/presentation/pages/home_page.dart` - Icono drawer añadido con findAncestorStateOfType
+- ✅ `lib/features/user/presentation/pages/user_profile_page.dart` - Edit Profile y menú de moderación removidos
+- ✅ `lib/features/moderation/pages/blocked_users_page.dart` - Badges, botones, empty states mejorados
+- ✅ `lib/features/moderation/pages/muted_users_page.dart` - Badges, botones, empty states mejorados
+
+**Issues resueltos:**
+- ✅ Icono del drawer no visible → Solucionado removiendo automaticallyImplyLeading:false y añadiendo leading manual
+- ✅ Drawer no se abría → Solucionado usando findAncestorStateOfType para acceder al Scaffold padre
+- ✅ Menú de moderación duplicado en perfil propio → Removido completamente, solo accesible desde Settings
+
+---
+
+#### Sprint 4.3 - Performance & Cache (PRÓXIMO)
+2. **Sprint 4.4 - Direct Messages** - Mensajería privada 1-a-1
+3. **Sprint 5.x - Deployment** - Docker, CI/CD, producción
 
 ---
 
@@ -466,38 +521,72 @@
 - [ ] Tests
 - [x] Commits: "feat: Sprint 4.0 backend/frontend", "fix: search providers", "fix: hashtag id conversion", "fix: user search and tab UX" (66efe2d)
 
-### Sprint 4.1 - Moderación
-- [ ] Modelo Block
-- [ ] Modelo Mute  
-- [ ] Modelo Report
-- [ ] Modelo ModerationAction
-- [ ] POST /users/{id}/block endpoint
-- [ ] DELETE /users/{id}/block endpoint
-- [ ] GET /users/blocked endpoint
-- [ ] POST /users/{id}/mute endpoint
-- [ ] DELETE /users/{id}/mute endpoint
-- [ ] GET /users/muted endpoint
-- [ ] POST /reports endpoint
-- [ ] GET /reports endpoint (usuario)
-- [ ] GET /moderation/reports endpoint (admin)
-- [ ] PUT /moderation/reports/{id} endpoint (admin)
-- [ ] Filtros en timeline (bloqueados/silenciados)
-- [ ] Frontend: Botón bloquear en perfil
-- [ ] Frontend: Botón silenciar en perfil
-- [ ] Frontend: Lista bloqueados
-- [ ] Frontend: Lista silenciados
-- [ ] Frontend: Reportar post
-- [ ] Frontend: Reportar usuario
-- [ ] Frontend: Mis reportes screen
-- [ ] Frontend: Panel moderación (admin)
-- [ ] Tests de moderación
-- [ ] Commit: "feat: moderation system"
+### Sprint 4.1 - Moderación ✅
+- [x] Modelo Block
+- [x] Modelo Mute  
+- [x] Modelo Report (con enums: EntityType, Status, Reason)
+- [x] Migración Alembic (revision 7b29d993fa09)
+- [x] POST /moderation/block/{user_id} endpoint
+- [x] DELETE /moderation/block/{user_id} endpoint
+- [x] GET /moderation/blocks endpoint (con paginación)
+- [x] POST /moderation/mute/{user_id} endpoint
+- [x] DELETE /moderation/mute/{user_id} endpoint
+- [x] GET /moderation/mutes endpoint (con paginación)
+- [x] POST /moderation/reports endpoint
+- [x] GET /moderation/reports endpoint (usuario)
+- [x] GET /moderation/admin/reports endpoint (admin)
+- [x] PUT /moderation/admin/reports/{id} endpoint (admin)
+- [x] Filtros en timeline (bloqueados bidireccional/silenciados)
+- [x] BlockService (backend)
+- [x] MuteService (backend)
+- [x] ReportService (backend)
+- [x] Tests unitarios creados (28 tests, pending PostgreSQL test DB)
+- [x] Backend: Todos los endpoints registrados y funcionales
+- [x] Frontend: BlockModel, MuteModel, ReportModel
+- [x] Frontend: ModerationService con integración API
+- [x] Frontend: Botón bloquear en perfil (PopupMenu)
+- [x] Frontend: Botón silenciar en perfil (PopupMenu)
+- [x] Frontend: Reportar usuario con dialog (dropdown + texto)
+- [x] Frontend: BlockedUsersPage con lista y unblock
+- [x] Frontend: MutedUsersPage con lista y unmute
+- [x] Frontend: Reportar post desde PostCard menu
+- [x] Frontend: MyReportsPage con lista de reportes
+- [x] Frontend: Menú de navegación en perfil propio
+- [x] Router: Rutas agregadas (/moderation/blocked-users, /muted-users, /my-reports)
+- [ ] Frontend: Panel moderación (admin) - deferred
+- [ ] Tests frontend
+- [x] Commit: "feat: complete moderation system (block, mute, report)"
+- [x] Documentación: Actualizado DEVELOPMENT_CHECKLIST.md
 
-### Sprint 4.2 - Imágenes
+**Nota**: Panel de administración (ModerationPanelPage) puede implementarse en el futuro cuando se tenga un sistema de roles completo. Por ahora, el sistema de moderación está funcional para usuarios regulares.
+
+### Sprint 4.2 - Imágenes ✅
 - [x] Upload endpoint para imágenes
 - [x] Almacenamiento local (filesystem)
 - [x] Compresión y resizing (Pillow)
-- [x] Avatar upload
+- [x] Avatar upload (POST /users/me/avatar)
+- [x] Banner upload (POST /users/me/banner)
+- [x] Modelo User.avatar_url y Profile.banner_url
+- [x] Imágenes en posts (hasta 4 por post)
+- [x] Imágenes en replies (hasta 4 por reply)
+- [x] Backend ImageService con validaciones
+- [x] Frontend ImagePickerWidget
+- [x] Frontend EditProfilePage completa
+  - [x] Upload de avatar y banner
+  - [x] Edición de display_name, bio, location, website
+  - [x] Precarga de datos existentes al abrir
+  - [x] Vista previa de imágenes actuales
+  - [x] Refresh automático de authProvider al guardar
+  - [x] Actualización de UserProfilePage al volver
+- [x] Frontend: botón "Edit Profile" en perfil propio
+- [x] Frontend: galería de imágenes en posts
+- [x] Backend: endpoint /auth/me devuelve perfil completo
+- [x] Backend: schemas ProfileResponse y UserResponse con perfil anidado
+- [x] Fix: UserProfilePage usa authProvider para perfil propio (reactive)
+- [ ] Límites de tamaño configurables
+- [ ] S3/Cloud Storage (opcional)
+- [ ] Tests
+- [x] Commits: "feat: profile editing with images" (multiples commits)
 - [x] Banner upload
 - [x] Fotos en posts (media_urls)
 - [x] Image service (ImageService)

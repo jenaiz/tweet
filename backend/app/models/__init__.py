@@ -11,5 +11,12 @@ from app.models.hashtag import Hashtag
 from app.models.post_hashtag import PostHashtag
 from app.models.mention import Mention
 from app.models.notification import Notification, NotificationType
+from app.models.block import Block
+from app.models.mute import Mute
+from app.models.report import Report, ReportEntityType, ReportStatus, ReportReason
 
-__all__ = ["User", "Profile", "SocialAuth", "Post", "Follow", "Like", "Hashtag", "PostHashtag", "Mention", "Notification", "NotificationType"]
+__all__ = [
+    "User", "Profile", "SocialAuth", "Post", "Follow", "Like", "Hashtag", 
+    "PostHashtag", "Mention", "Notification", "NotificationType",
+    "Block", "Mute", "Report", "ReportEntityType", "ReportStatus", "ReportReason"
+]

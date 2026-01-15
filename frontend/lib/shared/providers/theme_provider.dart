@@ -28,11 +28,7 @@ class ThemeNotifier extends Notifier<ThemeState> {
 
   @override
   ThemeState build() {
-    _loadTheme();
-    return const ThemeState(themeMode: ThemeMode.system);
-  }
-
-  Future<void> _loadTheme() async {
+    // Load theme synchronously during build
     final prefs = ref.read(sharedPreferencesProvider);
     final themeString = prefs.getString(_themeKey);
 
@@ -41,8 +37,15 @@ class ThemeNotifier extends Notifier<ThemeState> {
         (mode) => mode.toString() == themeString,
         orElse: () => ThemeMode.system,
       );
-      state = state.copyWith(themeMode: themeMode);
+      return ThemeState(themeMode: themeMode);
     }
+
+    return const ThemeState(themeMode: ThemeMode.system);
+  }
+
+  Future<void> _saveTheme(ThemeMode mode) async {
+    final prefs = ref.read(sharedPreferencesProvider);
+    await prefs.setString(_themeKey, mode.toString());
   }
 
   Future<void> toggleTheme() async {
@@ -66,8 +69,7 @@ class ThemeNotifier extends Notifier<ThemeState> {
   Future<void> setTheme(ThemeMode mode) async {
     state = state.copyWith(isLoading: true);
 
-    final prefs = ref.read(sharedPreferencesProvider);
-    await prefs.setString(_themeKey, mode.toString());
+    await _saveTheme(mode);
 
     state = state.copyWith(themeMode: mode, isLoading: false);
   }

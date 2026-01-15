@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import User, Profile
-from app.schemas.auth import UserRegister, UserLogin, Token, TokenRefresh, UserResponse
+from app.schemas.auth import UserRegister, UserLogin, Token, TokenRefresh, UserResponse, ProfileResponse
 from app.utils import hash_password, verify_password, create_access_token, create_refresh_token, decode_token
 from app.dependencies import get_current_user
 
@@ -169,15 +169,50 @@ async def get_current_user_info(
     db: Session = Depends(get_db)
 ):
     """
-    Get current authenticated user information
+    Get current authenticated user information with full profile
     """
     # Get profile
     profile = db.query(Profile).filter(Profile.user_id == current_user.id).first()
+    
+    if not profile:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Profile not found"
+        )
+    
+    print("=" * 60)
+    print("GET /auth/me endpoint")
+    print(f"User ID: {current_user.id}")
+    print(f"Username: {current_user.username}")
+    print(f"Email: {current_user.email}")
+    print(f"Avatar URL: {current_user.avatar_url}")
+    print(f"Profile display_name: {profile.display_name}")
+    print(f"Profile bio: {profile.bio}")
+    print(f"Profile location: {profile.location}")
+    print(f"Profile website: {profile.website}")
+    print(f"Profile banner_url: {profile.banner_url}")
+    print("=" * 60)
+    
+    profile_response = ProfileResponse(
+        display_name=profile.display_name,
+        bio=profile.bio,
+        location=profile.location,
+        website=profile.website,
+        avatar_url=current_user.avatar_url,
+        banner_url=profile.banner_url,
+        followers_count=profile.followers_count,
+        following_count=profile.following_count,
+        posts_count=profile.posts_count,
+        is_followed_by_user=False,
+        is_following_user=False,
+    )
     
     return UserResponse(
         id=str(current_user.id),
         email=current_user.email,
         username=current_user.username,
         display_name=profile.display_name if profile else current_user.username,
-        is_verified=current_user.is_verified
+        is_verified=current_user.is_verified,
+        created_at=current_user.created_at,
+        profile=profile_response
     )

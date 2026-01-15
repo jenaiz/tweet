@@ -9,6 +9,12 @@ import 'features/posts/presentation/pages/create_post_page.dart';
 import 'features/posts/presentation/pages/post_detail_wrapper_page.dart';
 import 'features/user/presentation/pages/user_profile_page.dart';
 import 'features/search/presentation/pages/hashtag_page.dart';
+import 'features/moderation/pages/blocked_users_page.dart';
+import 'features/moderation/pages/muted_users_page.dart';
+import 'features/moderation/pages/my_reports_page.dart';
+import 'features/settings/presentation/pages/settings_page.dart';
+import 'features/settings/presentation/pages/moderation_settings_page.dart';
+import 'features/settings/presentation/pages/about_page.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
@@ -70,6 +76,40 @@ final routerProvider = Provider<GoRouter>((ref) {
           final postId = state.pathParameters['id']!;
           return PostDetailWrapperPage(postId: postId);
         },
+      ),
+      // Moderation pages (legacy paths, redirected from Settings now)
+      GoRoute(
+        path: '/blocked-users',
+        builder: (context, state) => const BlockedUsersPage(),
+      ),
+      GoRoute(
+        path: '/muted-users',
+        builder: (context, state) => const MutedUsersPage(),
+      ),
+      GoRoute(
+        path: '/moderation/blocked-users',
+        builder: (context, state) => const BlockedUsersPage(),
+      ),
+      GoRoute(
+        path: '/moderation/muted-users',
+        builder: (context, state) => const MutedUsersPage(),
+      ),
+      GoRoute(
+        path: '/moderation/my-reports',
+        builder: (context, state) => const MyReportsPage(),
+      ),
+      // Settings pages
+      GoRoute(
+        path: '/settings',
+        builder: (context, state) => const SettingsPage(),
+      ),
+      GoRoute(
+        path: '/settings/moderation',
+        builder: (context, state) => const ModerationSettingsPage(),
+      ),
+      GoRoute(
+        path: '/settings/about',
+        builder: (context, state) => const AboutPage(),
       ),
     ],
   );

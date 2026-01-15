@@ -6,6 +6,7 @@ import '../../features/messages/presentation/pages/messages_page.dart';
 import '../../features/notifications/pages/notifications_page.dart';
 import '../../features/user/presentation/pages/user_profile_page.dart';
 import '../../features/auth/providers/auth_provider.dart';
+import '../../shared/widgets/main_drawer.dart';
 
 /// Main scaffold with bottom navigation bar
 /// Manages navigation between main app sections
@@ -20,6 +21,7 @@ class MainScaffold extends ConsumerStatefulWidget {
 
 class _MainScaffoldState extends ConsumerState<MainScaffold> {
   late int _currentIndex;
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   @override
   void initState() {
@@ -48,6 +50,8 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
     ];
 
     return Scaffold(
+      key: _scaffoldKey,
+      drawer: const MainDrawer(),
       body: IndexedStack(index: _currentIndex, children: pages),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentIndex,
