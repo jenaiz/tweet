@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'core/services/storage_service.dart';
 import 'shared/themes/app_theme.dart';
 import 'shared/providers/theme_provider.dart';
 import 'router.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Initialize Hive for caching
+  await StorageService.init();
+
   final sharedPreferences = await SharedPreferences.getInstance();
 
   runApp(

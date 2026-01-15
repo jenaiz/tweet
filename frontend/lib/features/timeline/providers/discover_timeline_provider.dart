@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:developer' as developer;
 import '../../../core/models/post_model.dart';
+import '../../../core/services/storage_service.dart';
 import 'timeline_service.dart';
 
 // Discover Timeline State
@@ -43,6 +44,8 @@ class DiscoverTimelineState {
 // Discover Timeline Notifier
 class DiscoverTimelineNotifier extends Notifier<DiscoverTimelineState> {
   final TimelineService _timelineService = TimelineService();
+  final StorageService _storageService = StorageService();
+  static const String _cacheKey = 'timeline_for_you';
 
   @override
   DiscoverTimelineState build() {
@@ -51,15 +54,29 @@ class DiscoverTimelineNotifier extends Notifier<DiscoverTimelineState> {
     return DiscoverTimelineState();
   }
 
-  // Load timeline (refresh)
+  // Load timeline (refresh) with cache-first approach
   Future<void> loadTimeline() async {
     developer.log(
       'Loading discover timeline',
       name: 'DiscoverTimelineNotifier.loadTimeline',
     );
 
-    state = state.copyWith(isLoading: true, error: null);
+    // 1. Load from cache immediately
+    final cachedPosts = await _storageService.getTimelinePosts(_cacheKey);
+    if (cachedPosts != null && cachedPosts.isNotEmpty) {
+      developer.log(
+        'Loaded ${cachedPosts.length} posts from cache',
+        name: 'DiscoverTimelineNotifier.loadTimeline',
+      );
+      final posts = cachedPosts
+          .map((json) => PostModel.fromJson(json))
+          .toList();
+      state = state.copyWith(posts: posts, isLoading: false);
+    } else {
+      state = state.copyWith(isLoading: true, error: null);
+    }
 
+    // 2. Fetch fresh data from backend
     try {
       final response = await _timelineService.getDiscoverTimeline(page: 1);
 
@@ -67,6 +84,10 @@ class DiscoverTimelineNotifier extends Notifier<DiscoverTimelineState> {
         'Discover timeline loaded: ${response.posts.length} posts',
         name: 'DiscoverTimelineNotifier.loadTimeline',
       );
+
+      // 3. Save to cache
+      final postsJson = response.posts.map((post) => post.toJson()).toList();
+      await _storageService.saveTimelinePosts(_cacheKey, postsJson);
 
       state = state.copyWith(
         posts: response.posts,
@@ -76,12 +97,18 @@ class DiscoverTimelineNotifier extends Notifier<DiscoverTimelineState> {
       );
     } catch (e, stackTrace) {
       developer.log(
-        'Failed to load discover timeline',
+        'Failed to load discover timeline from backend',
         name: 'DiscoverTimelineNotifier.loadTimeline',
         error: e,
         stackTrace: stackTrace,
       );
-      state = state.copyWith(isLoading: false, error: e.toString());
+
+      // If we have cached data, keep it; otherwise show error
+      if (cachedPosts == null || cachedPosts.isEmpty) {
+        state = state.copyWith(isLoading: false, error: e.toString());
+      } else {
+        state = state.copyWith(isLoading: false);
+      }
     }
   }
 

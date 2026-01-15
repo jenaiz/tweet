@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../providers/auth_provider.dart';
+import 'dart:io' show Platform;
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -43,6 +45,47 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         }
       }
     }
+  }
+
+  Future<void> _handleGoogleSignIn() async {
+    try {
+      await ref.read(authProvider.notifier).loginWithGoogle();
+      if (mounted) {
+        context.go('/home');
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Google Sign-In failed: ${e.toString()}'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _handleAppleSignIn() async {
+    try {
+      await ref.read(authProvider.notifier).loginWithApple();
+      if (mounted) {
+        context.go('/home');
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Apple Sign-In failed: ${e.toString()}'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+
+  bool get _isAppleSignInAvailable {
+    if (kIsWeb) return true;
+    return Platform.isIOS || Platform.isMacOS;
   }
 
   @override
@@ -165,32 +208,42 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   ),
                   const SizedBox(height: 24),
 
-                  // Social Login Buttons (Placeholder)
-                  OutlinedButton.icon(
-                    onPressed: () {
-                      // TODO: Implement Google Sign In
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Google Sign In - Coming Soon'),
-                        ),
-                      );
-                    },
-                    icon: const Icon(Icons.login),
-                    label: const Text('Continue with Google'),
+                  // Social Login Buttons
+                  SizedBox(
+                    height: 50,
+                    child: OutlinedButton.icon(
+                      onPressed: authState.isLoading ? null : _handleGoogleSignIn,
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: Colors.grey),
+                      ),
+                      icon: Image.asset(
+                        'assets/images/google_logo.png',
+                        height: 24,
+                        errorBuilder: (context, error, stackTrace) =>
+                            const Icon(Icons.login, size: 24),
+                      ),
+                      label: const Text(
+                        'Continue with Google',
+                        style: TextStyle(fontSize: 16),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 12),
-                  OutlinedButton.icon(
-                    onPressed: () {
-                      // TODO: Implement Apple Sign In
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Apple Sign In - Coming Soon'),
+                  if (_isAppleSignInAvailable)
+                    SizedBox(
+                      height: 50,
+                      child: OutlinedButton.icon(
+                        onPressed: authState.isLoading ? null : _handleAppleSignIn,
+                        style: OutlinedButton.styleFrom(
+                          side: const BorderSide(color: Colors.grey),
                         ),
-                      );
-                    },
-                    icon: const Icon(Icons.apple),
-                    label: const Text('Continue with Apple'),
-                  ),
+                        icon: const Icon(Icons.apple, size: 24),
+                        label: const Text(
+                          'Continue with Apple',
+                          style: TextStyle(fontSize: 16),
+                        ),
+                      ),
+                    ),
                   const SizedBox(height: 24),
 
                   // Register Link

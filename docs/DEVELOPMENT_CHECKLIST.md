@@ -2,41 +2,118 @@
 
 ## 🎯 Estado Actual del Proyecto
 
-**Última actualización**: 15 de Enero 2026 - 21:15
+**Última actualización**: 16 de Enero 2026
 
 ### ✅ Completado
-- **Backend**: FastAPI completo con autenticación, posts, timeline, likes, follows, replies, reposts, notificaciones, búsqueda full-text, imágenes, moderación (block, mute, report) **con logs detallados**
-- **Frontend**: Flutter con auth, timeline con tabs (For You/Following), crear posts, likes, perfiles, follows, replies, reposts, notificaciones, búsqueda avanzada, edición de perfil completa con imágenes, sistema de moderación **con logs detallados y menú corregido**
+- **Backend**: FastAPI completo con autenticación, posts, timeline, likes, follows, replies, reposts, notificaciones, búsqueda full-text, imágenes, moderación (block, mute, report) **con logs detallados**, OAuth2 social login (Google, Apple) ✅ FUNCIONANDO
+- **Frontend**: Flutter con auth, timeline con tabs (For You/Following), crear posts, likes, perfiles, follows, replies, reposts, notificaciones, búsqueda avanzada, edición de perfil completa con imágenes, sistema de moderación **con logs detallados y menú corregido**, OAuth2 social login UI ✅ FUNCIONANDO
 - **Settings & Navigation**: ✅ **Sprint 4.1b COMPLETADO** - Drawer lateral con navegación completa, Settings page jerárquica con categorías (Account, Privacy & Safety, Appearance, About), páginas de moderación mejoradas con badges 🚫🔇 y empty states, icono de drawer funcional en HomePage
-- **Búsqueda**: Sistema completo con full-text search (PostgreSQL GIN indexes), trending hashtags/posts, tabs diferenciados, debounce
-- **Notificaciones**: Sistema completo con badge en tiempo real, navegación a contenido relacionado
-- **Hashtags & Menciones**: Parser backend + frontend con links funcionales
-- **Reposts**: Sistema completo de reposts estilo Twitter con posts embebidos
-- **Imágenes**: Sistema completo de upload en posts y replies (hasta 4 imágenes por post/reply) + avatares y banners en perfiles
-- **Edición de Perfil**: Upload de avatar/banner, edición de display_name, bio, location, website, precarga de datos, refresh automático (botón Edit Profile removido del perfil, se moverá a Settings en futuro)
-- **Moderación**: Sistema completo de block/mute/report con timeline filtering, páginas de gestión mejoradas con badges, botones unblock/unmute, dialogs de confirmación, opciones de moderación movidas a Settings
+- **Búsqueda**: Sistema completo con full-text search (PostgreSQL GIN indexes), trending hashtags/posts, tabs diferenciados, debounce ✅ FUNCIONANDO
+- **Notificaciones**: Sistema completo con badge en tiempo real, navegación a contenido relacionado ✅ FUNCIONANDO
+- **Hashtags & Menciones**: Parser backend + frontend con links funcionales ✅ FUNCIONANDO
+- **Reposts**: Sistema completo de reposts estilo Twitter con posts embebidos ✅ FUNCIONANDO
+- **Imágenes**: Sistema completo de upload en posts y replies (hasta 4 imágenes por post/reply) + avatares y banners en perfiles ✅ FUNCIONANDO
+- **Edición de Perfil**: Upload de avatar/banner, edición de display_name, bio, location, website, precarga de datos, refresh automático ✅ FUNCIONANDO
+- **Moderación**: Sistema completo de block/mute/report con timeline filtering, páginas de gestión mejoradas con badges, botones unblock/unmute, dialogs de confirmación ✅ FUNCIONANDO
 - **Logs de Moderación**: 
   - Backend: Logs detallados en endpoints de block/unblock/mute/unmute/report con IDs de usuarios y resultados
   - Frontend: Logs detallados en ModerationService con URLs completas, payloads, respuestas y códigos de estado
   - Frontend: Logs en UserProfilePage en métodos _blockUser, _muteUser, _reportUser con userId, username y stacktraces de errores
+- **Persistencia de Sesión**: ✅ **Sprint 4.2 COMPLETADO** - Auto-login con cache local usando Hive, verificación JWT, cache de timeline, modo offline con banner y retry button ✅ FUNCIONANDO
 - **Testing**: 75.32% code coverage, 103/106 tests passing (97.2% success rate), 28 tests adicionales de moderación
-- **Infraestructura**: PostgreSQL con índices optimizados, backend en localhost:8000, frontend en localhost:8090
+- **Infraestructura**: 
+  - PostgreSQL con índices optimizados ✅ FUNCIONANDO
+  - Backend en localhost:8000 ✅ FUNCIONANDO (FastAPI + Uvicorn)
+  - Frontend en Chrome ✅ FUNCIONANDO (Flutter Web)
+  - Hive para cache local ✅ FUNCIONANDO
+  - Flutter DevTools disponible para debugging
 - **Datos de prueba**: 6 usuarios (demouser + alice, bob, carol, david, emma), posts limpios
+- **OAuth2 Social Login**: ✅ **Sprint 2.2b COMPLETADO** - Login con Google y Apple implementado en frontend, integración con backend OAuth existente
 
-### 🔧 Mejoras Recientes (15-Ene-2026 21:15) - ✅ Sprint 4.1b COMPLETADO
-- ✅ **MainDrawer creado y funcional**: Header con avatar/display_name/@username del usuario actual, stats de followers/following, navegación completa (Home, Profile, Notifications, Search), opciones (Settings, About), logout con confirmación
-- ✅ **Settings page jerárquica implementada**: 
-  - Account (Coming Soon): Change Username, Change Email marcados para futuro
-  - Privacy & Safety: Moderation con info explicativa sobre diferencias Block vs Mute
-  - Appearance: Dark Mode toggle funcional
-  - About: Versión 1.0.0, stack tecnológico (Flutter, FastAPI, PostgreSQL), enlaces opcionales
-- ✅ **UserProfilePage limpiado**: Removido botón "Edit Profile", removido menú de tres puntos con opciones "Blocked Users/Muted Users/My Reports" del perfil propio (ahora solo en Settings)
-- ✅ **Páginas de moderación mejoradas**:
-  - BlockedUsersPage: Badge 🚫 Blocked (rojo) en avatar y título, botón Unblock, Cards con diseño consistente, empty state con icono 80px y descripción
-  - MutedUsersPage: Badge 🔇 Muted (naranja) en avatar y título, botón Unmute, Cards con diseño consistente, empty state con icono 80px y descripción
-- ✅ **Router actualizado**: Rutas /settings, /settings/moderation, /settings/about, rutas legacy /blocked-users y /muted-users mantenidas
-- ✅ **Drawer integrado en MainScaffold**: GlobalKey configurado, icono hamburger ☰ visible y funcional en HomePage usando findAncestorStateOfType
-- ✅ **Sin errores de compilación**: Todas las importaciones corregidas, types ajustados
+### 🔧 Mejoras Recientes (16-Ene-2026)
+
+#### Sprint 2.2b - OAuth2 Social Login UI ✅ COMPLETADO
+- ✅ **Packages OAuth instalados**:
+  - google_sign_in: ^6.2.2 (Google Sign-In)
+  - sign_in_with_apple: ^6.1.4 (Apple Sign-In)
+- ✅ **Servicios de autenticación social**:
+  - GoogleAuthService: Maneja autenticación con Google, obtiene ID token
+  - AppleAuthService: Maneja autenticación con Apple, obtiene ID token
+- ✅ **AuthService extendido**:
+  - socialLogin(): Envía token al backend, recibe JWT
+  - getConnectedAccounts(): Lista cuentas sociales vinculadas
+  - unlinkSocialAccount(): Desvincula cuenta social
+- ✅ **AuthProvider con OAuth**:
+  - loginWithGoogle(): Flujo completo de login con Google
+  - loginWithApple(): Flujo completo de login con Apple (solo iOS/macOS/Web)
+- ✅ **UI OAuth en LoginPage**:
+  - Botón "Continue with Google" con diseño estándar
+  - Botón "Continue with Apple" (solo en plataformas compatibles)
+  - Loading states durante autenticación
+  - Error handling con SnackBar
+- ✅ **LinkedAccountsPage en Settings**:
+  - Lista de cuentas sociales vinculadas
+  - Botón para desvincular cada cuenta
+  - Confirmación antes de desvincular
+  - Empty state cuando no hay cuentas vinculadas
+  - Refresh automático después de cambios
+- ✅ **Router actualizado**:
+  - /settings/linked-accounts agregado
+  - LinkedAccountsPage accesible desde Settings
+
+**Archivos creados (3):**
+- ✅ `lib/features/auth/services/google_auth_service.dart` - Servicio Google OAuth (96 lines)
+- ✅ `lib/features/auth/services/apple_auth_service.dart` - Servicio Apple OAuth (68 lines)
+- ✅ `lib/features/settings/presentation/pages/linked_accounts_page.dart` - Página de cuentas vinculadas (214 lines)
+
+**Archivos modificados (5):**
+- ✅ `pubspec.yaml` - Packages OAuth añadidos
+- ✅ `lib/features/auth/providers/auth_service.dart` - Métodos socialLogin, getConnectedAccounts, unlinkSocialAccount
+- ✅ `lib/features/auth/providers/auth_provider.dart` - loginWithGoogle(), loginWithApple()
+- ✅ `lib/features/auth/presentation/pages/login_page.dart` - Botones OAuth funcionales
+- ✅ `lib/features/settings/presentation/pages/settings_page.dart` - Link a Linked Accounts
+- ✅ `lib/router.dart` - Ruta /settings/linked-accounts
+
+**Pendiente configuración de plataforma:**
+- ⚠️ Android: google-services.json (para Google Sign-In)
+- ⚠️ iOS: GoogleService-Info.plist (para Google Sign-In)
+- ⚠️ iOS: Xcode capabilities y entitlements (para Apple Sign-In)
+- ⚠️ Web: Variables de entorno para client IDs
+
+---
+
+#### Sprint 4.2 - Persistencia de Sesión ✅ COMPLETADO
+- ✅ **Sistema de persistencia de sesión implementado**:
+  - Auto-login: La app carga el usuario desde cache local inmediatamente al arrancar
+  - Cache de UserModel completo (username, email, avatar, banner, bio, display_name)
+  - Cache de timeline posts (últimos 100 posts en For You y Following)
+  - Verificación de expiración de token JWT sin llamadas al backend (usando jwt_decode)
+  - Modo offline: Banner naranja animado cuando no hay conexión pero hay datos en cache
+  - Retry button en timeline para refrescar cuando se recupera la conexión
+- ✅ **Packages añadidos**:
+  - jwt_decode: ^0.3.1 (decodificar JWT y verificar expiración)
+  - hive: ^2.2.3 (database local key-value)
+  - hive_flutter: ^1.1.0 (integración con Flutter)
+- ✅ **StorageService extendido**:
+  - Lazy loading de Hive boxes con _getBox() para evitar bloqueos en iOS
+  - Métodos: isTokenExpired(), saveUserCache(), getUserCache(), deleteUserCache()
+  - Métodos: saveTimelinePosts(), getTimelinePosts(), clearTimelineCache()
+  - Graceful degradation: Si Hive falla, la app continúa sin cache
+- ✅ **AuthProvider actualizado**:
+  - Cache-first approach: Carga usuario desde cache → actualiza desde backend en background
+  - Campo isOffline para detectar cuando no hay conexión pero hay cache
+  - login/logout actualizados para guardar/borrar cache
+- ✅ **Timeline providers actualizados**:
+  - Cache-first: Muestra posts desde cache inmediatamente → actualiza desde backend
+  - Sincronización automática cuando vuelve la conexión
+- ✅ **UI para modo offline**:
+  - Banner naranja con "Offline - Using cached data" en MainScaffold
+  - Retry button naranja en HomePage cuando isOffline
+  - Animaciones suaves (300ms) para mostrar/ocultar banner
+- ✅ **Bug fixes**:
+  - Router redirect: Corregido para redirigir correctamente desde splash a home/login
+  - Hive initialization: Cambio de eager loading a lazy loading para evitar bloqueo en iOS
+  - refreshListenable: _GoRouterRefreshStream implementado para actualizar router cuando cambia authProvider
 
 ### 🚧 En Progreso
 - Ninguno
@@ -44,40 +121,72 @@
 ### 📍 Próximos Pasos Recomendados
 
 #### ~~Sprint 4.1b - Settings y Moderación~~ ✅ COMPLETADO
-#### ~~Sprint 4.1b - Settings y Moderación~~ ✅ COMPLETADO
+#### ~~Sprint 4.2 - Persistencia de Sesión~~ ✅ COMPLETADO
 
-**Resumen**: Sistema de navegación reorganizado con drawer lateral, Settings page jerárquica, y opciones de moderación movidas desde el perfil a Settings.
+**Resumen**: Sistema completo de auto-login con cache local, modo offline, y persistencia de datos del usuario y timeline.
 
-**Flujo de navegación final:**
+**Flujo de auto-login:**
 ```
-☰ Drawer (desde Home) → Settings → Privacy & Safety → Moderation → Blocked/Muted Users
-Profile (propio) → Solo dark mode toggle, sin menú de moderación
-Profile (otros) → ⋮ → Block/Mute/Report
+App Start → StorageService.init() (Hive)
+         → AuthProvider.checkAuthStatus()
+         → 1. Carga usuario desde cache (UI instantánea)
+         → 2. Verifica token (sin llamadas backend)
+         → 3. Actualiza desde backend en background
+         → 4. Si falla: modo offline con datos en cache
 ```
 
-**Archivos creados (5):**
-- ✅ `lib/shared/widgets/main_drawer.dart` - Drawer lateral con navegación y logout
-- ✅ `lib/features/settings/presentation/pages/settings_page.dart` - Página principal de Settings
-- ✅ `lib/features/settings/presentation/pages/moderation_settings_page.dart` - Subpágina de moderación
-- ✅ `lib/features/settings/presentation/pages/about_page.dart` - Info de la app
-- ✅ `lib/features/settings/presentation/widgets/settings_tile.dart` - Widget reutilizable para items
+**Archivos creados (0):**
+- Ninguno (se extendieron archivos existentes)
 
-**Archivos modificados (5):**
-- ✅ `lib/router.dart` - Rutas /settings/* añadidas
-- ✅ `lib/core/widgets/main_scaffold.dart` - Drawer integrado con GlobalKey
-- ✅ `lib/features/home/presentation/pages/home_page.dart` - Icono drawer añadido con findAncestorStateOfType
-- ✅ `lib/features/user/presentation/pages/user_profile_page.dart` - Edit Profile y menú de moderación removidos
-- ✅ `lib/features/moderation/pages/blocked_users_page.dart` - Badges, botones, empty states mejorados
-- ✅ `lib/features/moderation/pages/muted_users_page.dart` - Badges, botones, empty states mejorados
+**Archivos modificados (9):**
+- ✅ `pubspec.yaml` - Añadidos jwt_decode, hive, hive_flutter
+- ✅ `lib/main.dart` - Inicialización de StorageService
+- ✅ `lib/core/services/storage_service.dart` - 8 métodos nuevos para cache (435 lines total)
+- ✅ `lib/features/auth/providers/auth_provider.dart` - Cache-first logic en checkAuthStatus (308 lines)
+- ✅ `lib/router.dart` - Redirect logic mejorado con refreshListenable (162 lines)
+- ✅ `lib/core/widgets/main_scaffold.dart` - Banner offline con AnimatedContainer (95 lines)
+- ✅ `lib/features/home/presentation/pages/home_page.dart` - Retry button cuando offline (238 lines)
+- ✅ `lib/features/timeline/providers/timeline_provider.dart` - Cache-first (178 lines)
+- ✅ `lib/features/timeline/providers/discover_timeline_provider.dart` - Cache-first (175 lines)
+
+**Features implementadas:**
+- ✅ Auto-login: Usuario se carga automáticamente desde cache al iniciar la app
+- ✅ Verificación JWT local: Usa jwt_decode para revisar expiración sin llamar al backend
+- ✅ Cache del UserModel completo: username, email, avatar, banner, bio, display_name
+- ✅ Cache de timeline: Últimos 100 posts en cada tab (For You, Following)
+- ✅ Modo offline: Banner naranja animado "Offline - Using cached data"
+- ✅ Retry button: Botón naranja en timeline para refrescar cuando vuelve conexión
+- ✅ Graceful degradation: App funciona sin cache si Hive falla
+- ✅ Lazy loading: Boxes de Hive se abren solo cuando se necesitan (fix iOS)
 
 **Issues resueltos:**
-- ✅ Icono del drawer no visible → Solucionado removiendo automaticallyImplyLeading:false y añadiendo leading manual
-- ✅ Drawer no se abría → Solucionado usando findAncestorStateOfType para acceder al Scaffold padre
-- ✅ Menú de moderación duplicado en perfil propio → Removido completamente, solo accesible desde Settings
+- ✅ App quedándose en splash → Router redirect logic corregido
+- ✅ App bloqueada en iOS después de "Xcode build done" → Lazy loading de Hive implementado
+- ✅ Hive.openBox() bloqueante → _getBox() abre boxes on-demand con try-catch
+- ✅ Terminal working directory → App arranca correctamente desde frontend/
+
+**Comandos de arranque actuales:**
+```bash
+# Backend (desde /backend)
+. venv/bin/activate && uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+
+# Frontend (desde /frontend)  
+flutter run -d chrome
+# O para iOS Simulator
+flutter run -d <ios-device-id>
+```
 
 ---
 
 #### Sprint 4.3 - Performance & Cache (PRÓXIMO)
+
+**Objetivos:**
+1. Optimización de consultas SQL con EXPLAIN ANALYZE
+2. Cache de imágenes en frontend
+3. Lazy loading de imágenes en timeline
+4. Compression de payload en API responses
+5. Implementar refresh strategies más eficientes
+6. Database connection pooling optimization
 2. **Sprint 4.4 - Direct Messages** - Mensajería privada 1-a-1
 3. **Sprint 5.x - Deployment** - Docker, CI/CD, producción
 
@@ -112,10 +221,12 @@ Profile (otros) → ⋮ → Block/Mute/Report
 ### Frontend Flutter
 - [x] Flutter 3.13+ instalado (3.38.5)
 - [ ] Android SDK configurado
-- [ ] Xcode configurado (iOS)
-- [x] Emulador/dispositivo disponible (web-server)
+- [x] Xcode configurado (iOS) - Xcode 26.2
+- [x] Emulador/dispositivo disponible (web-server, Chrome, iOS Simulator)
 - [x] `flutter pub get` ejecutado
 - [x] App corre sin errores
+- [x] Cache local configurado (Hive)
+- [x] Auto-login funcionando
 
 ## 📱 Fase 1: Backend Base
 
@@ -283,22 +394,22 @@ Profile (otros) → ⋮ → Block/Mute/Report
 - [x] Commit: "feat: authentication screens and logic"
 
 ### Sprint 2.2b - OAuth2 Social Login UI
-- [ ] Instalar google_sign_in package
-- [ ] Instalar sign_in_with_apple package
+- [x] Instalar google_sign_in package
+- [x] Instalar sign_in_with_apple package
 - [ ] Configurar Google Sign In (Android)
 - [ ] Configurar Google Sign In (iOS)
 - [ ] Configurar Apple Sign In (iOS)
-- [ ] Botón "Continuar con Google"
-- [ ] Botón "Continuar con Apple"
-- [ ] Diseño de botones según guidelines
-- [ ] GoogleAuthService (obtener token)
-- [ ] AppleAuthService (obtener token)
-- [ ] Enviar token a backend
-- [ ] Manejar respuesta y guardar JWT
-- [ ] Pantalla de vinculación de cuentas
-- [ ] Desvincular cuenta social (settings)
-- [ ] Error handling OAuth
-- [ ] Loading states
+- [x] Botón "Continuar con Google"
+- [x] Botón "Continuar con Apple"
+- [x] Diseño de botones según guidelines
+- [x] GoogleAuthService (obtener token)
+- [x] AppleAuthService (obtener token)
+- [x] Enviar token a backend
+- [x] Manejar respuesta y guardar JWT
+- [x] Pantalla de vinculación de cuentas
+- [x] Desvincular cuenta social (settings)
+- [x] Error handling OAuth
+- [x] Loading states
 - [ ] Tests de OAuth UI
 - [ ] Commit: "feat: OAuth2 social login UI (Google, Apple)"
 

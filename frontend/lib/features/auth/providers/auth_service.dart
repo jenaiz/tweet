@@ -188,6 +188,103 @@ class AuthService {
     await _storageService.clearAll();
   }
 
+  // Social Login (Google, Apple, etc.)
+  Future<AuthResponse> socialLogin({
+    required String provider,
+    required String idToken,
+  }) async {
+    try {
+      developer.log(
+        'Starting social login with provider: $provider',
+        name: 'AuthService.socialLogin',
+      );
+
+      // Send token to backend
+      final loginResponse = await _apiService.post(
+        '/auth/social',
+        data: {
+          'provider': provider,
+          'token': idToken,
+        },
+      );
+
+      developer.log(
+        'Social login successful',
+        name: 'AuthService.socialLogin',
+      );
+
+      final accessToken = loginResponse.data['access_token'];
+      final refreshToken = loginResponse.data['refresh_token'];
+      final tokenType = loginResponse.data['token_type'];
+
+      // Save tokens
+      await _storageService.saveAccessToken(accessToken);
+      await _storageService.saveRefreshToken(refreshToken);
+
+      developer.log(
+        'Tokens saved, fetching user info',
+        name: 'AuthService.socialLogin',
+      );
+
+      // Get user info
+      final userResponse = await _apiService.get(ApiConstants.me);
+      final user = UserModel.fromJson(userResponse.data);
+
+      // Save user ID
+      await _storageService.saveUserId(user.id);
+
+      developer.log(
+        'Social login complete for user: ${user.username}',
+        name: 'AuthService.socialLogin',
+      );
+
+      return AuthResponse(
+        accessToken: accessToken,
+        refreshToken: refreshToken,
+        tokenType: tokenType,
+        user: user,
+      );
+    } on DioException catch (e) {
+      developer.log(
+        'Social login failed',
+        name: 'AuthService.socialLogin',
+        error: e,
+        stackTrace: e.stackTrace,
+      );
+      throw _handleError(e);
+    } catch (e, stackTrace) {
+      developer.log(
+        'Unexpected error during social login',
+        name: 'AuthService.socialLogin',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
+  }
+
+  // Get connected social accounts
+  Future<List<Map<String, dynamic>>> getConnectedAccounts() async {
+    try {
+      final response = await _apiService.get('/auth/social/connections');
+      return List<Map<String, dynamic>>.from(response.data);
+    } on DioException catch (e) {
+      throw _handleError(e);
+    }
+  }
+
+  // Unlink social account
+  Future<void> unlinkSocialAccount(String provider) async {
+    try {
+      await _apiService.delete(
+        '/auth/social/unlink',
+        queryParameters: {'provider': provider},
+      );
+    } on DioException catch (e) {
+      throw _handleError(e);
+    }
+  }
+
   // Check if user is authenticated
   Future<bool> isAuthenticated() async {
     final token = await _storageService.getAccessToken();

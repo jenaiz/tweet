@@ -41,6 +41,12 @@ class SettingsPage extends ConsumerWidget {
                   visualDensity: VisualDensity.compact,
                 ),
               ),
+              SettingsTile(
+                icon: Icons.link,
+                title: 'Linked Accounts',
+                subtitle: 'Manage Google and Apple accounts',
+                onTap: () => context.push('/settings/linked-accounts'),
+              ),
             ],
           ),
 

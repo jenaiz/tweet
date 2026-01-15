@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../auth/providers/auth_provider.dart';
 import '../../../timeline/providers/timeline_provider.dart';
 import '../../../timeline/providers/discover_timeline_provider.dart';
 import '../../../timeline/widgets/post_card.dart';
@@ -33,13 +34,17 @@ class _HomePageState extends ConsumerState<HomePage>
 
   @override
   Widget build(BuildContext context) {
+    final authState = ref.watch(authProvider);
+    final isOffline = authState.isOffline;
+
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.menu),
           onPressed: () {
             // Find the parent scaffold (MainScaffold) and open its drawer
-            final scaffoldState = context.findAncestorStateOfType<ScaffoldState>();
+            final scaffoldState = context
+                .findAncestorStateOfType<ScaffoldState>();
             if (scaffoldState?.hasDrawer == true) {
               scaffoldState!.openDrawer();
             }
@@ -64,9 +69,55 @@ class _HomePageState extends ConsumerState<HomePage>
           ],
         ),
       ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [_buildDiscoverTimeline(), _buildFollowingTimeline()],
+      body: Column(
+        children: [
+          // Retry button when offline
+          if (isOffline)
+            Container(
+              width: double.infinity,
+              color: Colors.orange.shade100,
+              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.refresh, size: 18, color: Colors.orange),
+                  const SizedBox(width: 8),
+                  TextButton(
+                    onPressed: () async {
+                      // Refresh auth status and timeline
+                      await ref.read(authProvider.notifier).checkAuthStatus();
+                      // Refresh current timeline
+                      if (_tabController.index == 0) {
+                        ref.invalidate(discoverTimelineProvider);
+                      } else {
+                        ref.invalidate(timelineProvider);
+                      }
+                    },
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: const Text(
+                      'Tap to refresh',
+                      style: TextStyle(
+                        color: Colors.orange,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          // Timeline tabs
+          Expanded(
+            child: TabBarView(
+              controller: _tabController,
+              children: [_buildDiscoverTimeline(), _buildFollowingTimeline()],
+            ),
+          ),
+        ],
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {

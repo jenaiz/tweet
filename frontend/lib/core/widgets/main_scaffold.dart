@@ -39,6 +39,7 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
   Widget build(BuildContext context) {
     final authState = ref.watch(authProvider);
     final currentUser = authState.user;
+    final isOffline = authState.isOffline;
 
     // Pages for each tab
     final List<Widget> pages = [
@@ -52,7 +53,41 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
     return Scaffold(
       key: _scaffoldKey,
       drawer: const MainDrawer(),
-      body: IndexedStack(index: _currentIndex, children: pages),
+      body: Column(
+        children: [
+          // Offline banner
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 300),
+            height: isOffline ? 32 : 0,
+            child: isOffline
+                ? Container(
+                    width: double.infinity,
+                    color: Colors.orange.shade700,
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: const Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.cloud_off, size: 16, color: Colors.white),
+                        SizedBox(width: 8),
+                        Text(
+                          'Offline - Using cached data',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : null,
+          ),
+          // Main content
+          Expanded(
+            child: IndexedStack(index: _currentIndex, children: pages),
+          ),
+        ],
+      ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentIndex,
         onTap: _onTabTapped,
