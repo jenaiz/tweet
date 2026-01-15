@@ -1,7 +1,6 @@
 """
 Post service layer
 """
-import json
 import logging
 import uuid
 from sqlalchemy.orm import Session
@@ -51,13 +50,11 @@ class PostService:
         except (ValueError, AttributeError):
             raise ValueError("Invalid UUID format")
         
-        # Serialize media URLs to JSON
-        media_json = json.dumps(media_urls) if media_urls else None
-        
+        # media_urls is stored as ARRAY(String) in PostgreSQL, no need to serialize
         post = Post(
             user_id=user_uuid,
             content=content,
-            media_urls=media_json,
+            media_urls=media_urls,
             reply_to_id=reply_uuid
         )
         

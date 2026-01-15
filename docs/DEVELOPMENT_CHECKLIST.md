@@ -537,19 +537,21 @@
 - 6c88c20: feat: fix image display and add iOS debugging
 - 3c68cbb: fix: improve iOS upload logging to check token status
 - 33434b2: feat: add detailed logging to post creation flow
+- dc482fe: fix: iOS post creation - remove premature commit in notification service
 
 **Estado actual:**
+- ✅ **RESUELTO:** Imagen se sube correctamente Y el post se crea exitosamente
 - ✅ Backend retorna URLs absolutas (http://localhost:8000/uploads/...)
 - ✅ PostCard y PostDetailPage muestran imágenes con loading/error handlers
-- ✅ Logs exhaustivos en ImageUploadService para debugging iOS
+- ✅ Sistema de notificaciones no interfiere con transacciones de posts
 - ✅ URL corregida: /api/v1/upload/media (sin duplicación)
-- ✅ Token presente y funcionando
-- ✅ **Upload exitoso:** imagen se sube correctamente al backend
-- ⚠️ **Problema actual:** Falla al crear el POST después del upload
-- 🔍 **Próximo paso:** Hot restart iOS y revisar nuevos logs que mostrarán:
-  - "Creating post..." con content y media URLs exactos
-  - Error específico del backend si lo hay
-  - Stack trace completo del error
+- ✅ Token presente y funcionando en todas las requests
+- 🎉 **Feature completa:** Posts con imágenes funcionando en iOS y Web
+
+**Problema resuelto:**
+- El error 500 era causado por un `db.commit()` prematuro en `notification_service.create_notification()`
+- Cambio a `db.flush()` permite que la transacción padre maneje el commit
+- Ahora el post, las notificaciones y los hashtags se crean en una sola transacción
 
 ### Sprint 4.2.1 - Migración a S3 (Pendiente)
 - [ ] AWS S3 setup

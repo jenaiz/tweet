@@ -1,7 +1,6 @@
 """
 Post endpoints
 """
-import json
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 
@@ -17,7 +16,8 @@ router = APIRouter(prefix="/posts", tags=["Posts"])
 
 def _post_to_response(post: Post, user: User, profile, current_user_id: str = None, db: Session = None) -> PostResponse:
     """Convert Post model to PostResponse schema"""
-    media_urls = json.loads(post.media_urls) if post.media_urls else None
+    # media_urls is already a list from PostgreSQL ARRAY(String), no need to parse JSON
+    media_urls = post.media_urls if post.media_urls else None
     
     # Check if post is liked by current user
     is_liked = False
@@ -38,7 +38,8 @@ def _post_to_response(post: Post, user: User, profile, current_user_id: str = No
                     break
             # Now convert the final original post (without recursion for its reposts)
             # This prevents infinite loops and ensures we show the actual content
-            media_urls_original = json.loads(original_post.media_urls) if original_post.media_urls else None
+            # media_urls is already a list from PostgreSQL ARRAY(String)
+            media_urls_original = original_post.media_urls if original_post.media_urls else None
             is_liked_original = False
             if current_user_id:
                 is_liked_original = LikeService.is_post_liked_by_user(db, current_user_id, str(original_post.id))
