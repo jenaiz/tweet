@@ -6,7 +6,7 @@ import '../../../../core/models/post_model.dart';
 import '../../providers/reply_provider.dart';
 import '../../providers/like_provider.dart';
 import '../../providers/repost_provider.dart';
-import '../dialogs/reply_dialog.dart';
+import '../widgets/reply_bottom_sheet.dart';
 
 class PostDetailPage extends ConsumerStatefulWidget {
   final PostModel post;
@@ -259,10 +259,12 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage> {
                         icon: const Icon(Icons.chat_bubble_outline),
                         color: Colors.grey.shade700,
                         onPressed: () {
-                          showDialog(
+                          showModalBottomSheet(
                             context: context,
+                            isScrollControlled: true,
+                            backgroundColor: Colors.transparent,
                             builder: (context) =>
-                                ReplyDialog(parentPost: widget.post),
+                                ReplyBottomSheet(parentPost: widget.post),
                           ).then((reply) {
                             if (reply != null) {
                               _loadReplies(); // Reload replies after creating one

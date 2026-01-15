@@ -6,7 +6,7 @@ import '../../../core/models/post_model.dart';
 import '../../../widgets/rich_text_post.dart';
 import '../../posts/providers/like_provider.dart';
 import '../../posts/providers/repost_provider.dart';
-import '../../posts/presentation/dialogs/reply_dialog.dart';
+import '../../posts/presentation/widgets/reply_bottom_sheet.dart';
 import '../../posts/presentation/pages/post_detail_page.dart';
 import '../providers/timeline_provider.dart';
 import '../providers/discover_timeline_provider.dart';
@@ -317,9 +317,11 @@ class PostCard extends ConsumerWidget {
           count: post.repliesCount,
           color: iconColor,
           onTap: () {
-            showDialog(
+            showModalBottomSheet(
               context: context,
-              builder: (context) => ReplyDialog(parentPost: post),
+              isScrollControlled: true,
+              backgroundColor: Colors.transparent,
+              builder: (context) => ReplyBottomSheet(parentPost: post),
             );
           },
           stopPropagation: true,
