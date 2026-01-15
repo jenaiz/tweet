@@ -2,7 +2,7 @@
 
 ## 🎯 Estado Actual del Proyecto
 
-**Última actualización**: 14 de Enero 2026
+**Última actualización**: 15 de Enero 2026
 
 ### ✅ Completado
 - **Backend**: FastAPI completo con autenticación, posts, timeline, likes, follows, replies, reposts, notificaciones, búsqueda full-text
@@ -11,15 +11,16 @@
 - **Notificaciones**: Sistema completo con badge en tiempo real, navegación a contenido relacionado
 - **Hashtags & Menciones**: Parser backend + frontend con links funcionales
 - **Reposts**: Sistema completo de reposts estilo Twitter con posts embebidos
+- **Imágenes**: Sistema completo de upload en posts y replies (hasta 4 imágenes por post/reply)
 - **Testing**: 75.32% code coverage, 103/106 tests passing (97.2% success rate)
 - **Infraestructura**: PostgreSQL con índices optimizados, backend en localhost:8000, frontend en localhost:8090
-- **Datos de prueba**: 6 usuarios (demouser + alice, bob, carol, david, emma), 20+ posts
+- **Datos de prueba**: 6 usuarios (demouser + alice, bob, carol, david, emma), posts limpios
 
 ### 🚧 En Progreso
 - **UI/UX**: Algunos detalles de pulido pendientes
 
 ### 📍 Próximos Pasos Recomendados
-1. **Imágenes** - Upload de avatares, banners y fotos en posts
+1. **Imágenes en perfiles** - Upload de avatares y banners
 2. **Moderación** - Sistema de bloqueos, silenciados y reportes
 3. **Performance** - Caché con Redis, optimización adicional
 4. **Temas e i18n** - Dark mode y localización (es/en)
