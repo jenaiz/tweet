@@ -534,6 +534,13 @@
 - 3ad7986: fix: simplify image picker - open gallery directly
 - 846cbbc: fix: iOS image upload using bytes instead of file path
 - 350217d: fix: posts endpoint trailing slash and allow media-only posts
+- 6c88c20: feat: fix image display and add iOS debugging
+
+**Estado actual:**
+- ✅ Backend retorna URLs absolutas (http://localhost:8000/uploads/...)
+- ✅ PostCard y PostDetailPage muestran imágenes con loading/error handlers
+- ✅ Logs exhaustivos en ImageUploadService para debugging iOS
+- ⏳ Pendiente: Probar desde iOS para ver logs del error "Not Found"
 
 ### Sprint 4.2.1 - Migración a S3 (Pendiente)
 - [ ] AWS S3 setup

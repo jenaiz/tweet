@@ -73,11 +73,12 @@ class ImageUploadService {
       }
 
       final formData = FormData.fromMap({'file': multipartFile});
-      final uploadUrl = '$baseUrl/api/v1/upload/$endpoint';
+      final uploadUrl = '$baseUrl/upload/$endpoint';
       print('Upload URL: $uploadUrl');
       print(
         'Authorization header present: ${_dio.options.headers.containsKey('Authorization')}',
       );
+      print('Authorization value: ${_dio.options.headers['Authorization']}');
 
       // Upload
       print('Sending POST request...');
