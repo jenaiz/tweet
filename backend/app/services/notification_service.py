@@ -26,8 +26,7 @@ def create_notification(
         related_user_id=related_user_id
     )
     db.add(notification)
-    db.commit()
-    db.refresh(notification)
+    db.flush()  # Flush instead of commit - let caller handle transaction
     return notification
 
 

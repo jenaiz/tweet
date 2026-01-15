@@ -536,15 +536,20 @@
 - 350217d: fix: posts endpoint trailing slash and allow media-only posts
 - 6c88c20: feat: fix image display and add iOS debugging
 - 3c68cbb: fix: improve iOS upload logging to check token status
+- 33434b2: feat: add detailed logging to post creation flow
 
 **Estado actual:**
 - ✅ Backend retorna URLs absolutas (http://localhost:8000/uploads/...)
 - ✅ PostCard y PostDetailPage muestran imágenes con loading/error handlers
 - ✅ Logs exhaustivos en ImageUploadService para debugging iOS
-- ✅ **Corregido:** URL duplicada /api/v1/api/v1 → /api/v1/upload
-- 🔄 **Próximo paso iOS:** Verificar en logs si token existe:
-  - Si "Token present: true" → problema de intercept or
-  - Si "Token present: false" → usuario no está autenticado en iOS
+- ✅ URL corregida: /api/v1/upload/media (sin duplicación)
+- ✅ Token presente y funcionando
+- ✅ **Upload exitoso:** imagen se sube correctamente al backend
+- ⚠️ **Problema actual:** Falla al crear el POST después del upload
+- 🔍 **Próximo paso:** Hot restart iOS y revisar nuevos logs que mostrarán:
+  - "Creating post..." con content y media URLs exactos
+  - Error específico del backend si lo hay
+  - Stack trace completo del error
 
 ### Sprint 4.2.1 - Migración a S3 (Pendiente)
 - [ ] AWS S3 setup
