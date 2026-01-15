@@ -53,18 +53,26 @@ class _CreatePostPageState extends ConsumerState<CreatePostPage> {
       // Upload images first if any
       _uploadedImageUrls.clear();
       for (int i = 0; i < _selectedImages.length; i++) {
+        print('Uploading image ${i + 1}/${_selectedImages.length}...');
         final url = await _imageUploadService.uploadMedia(
           _selectedImages[i],
           bytes: _selectedImageBytes[i],
         );
+        print('Image uploaded successfully: $url');
         _uploadedImageUrls.add(url);
       }
+
+      print('Creating post...');
+      print('Content: "${_contentController.text.trim()}"');
+      print('Media URLs: $_uploadedImageUrls');
 
       // Create the post with images
       await _postService.createPost(
         content: _contentController.text.trim(),
         mediaUrls: _uploadedImageUrls.isNotEmpty ? _uploadedImageUrls : null,
       );
+
+      print('Post created successfully!');
 
       // Refresh timeline
       if (mounted) {
@@ -84,10 +92,16 @@ class _CreatePostPageState extends ConsumerState<CreatePostPage> {
           Navigator.of(context).pop();
         }
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
+      print('Error creating post: $e');
+      print('Stack trace: $stackTrace');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
+          SnackBar(
+            content: Text('Error: $e'),
+            backgroundColor: Colors.red,
+            duration: const Duration(seconds: 5),
+          ),
         );
       }
     } finally {

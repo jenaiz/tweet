@@ -15,32 +15,43 @@ class PostService {
   }) async {
     try {
       developer.log(
-        'Creating post - content length: ${content.length}',
+        'Creating post - content length: ${content.length}, media count: ${mediaUrls?.length ?? 0}',
+        name: 'PostService.createPost',
+      );
+      
+      final postData = {
+        'content': content,
+        if (mediaUrls != null && mediaUrls.isNotEmpty)
+          'media_urls': mediaUrls,
+        if (replyToId != null) 'reply_to_id': replyToId,
+      };
+      
+      developer.log(
+        'Post data: $postData',
         name: 'PostService.createPost',
       );
 
       final response = await _apiService.post(
         ApiConstants.posts,
-        data: {
-          'content': content,
-          if (mediaUrls != null && mediaUrls.isNotEmpty)
-            'media_urls': mediaUrls,
-          if (replyToId != null) 'reply_to_id': replyToId,
-        },
+        data: postData,
       );
 
       developer.log(
-        'Post created successfully',
+        'Post created successfully - status: ${response.statusCode}',
         name: 'PostService.createPost',
       );
 
       return PostModel.fromJson(response.data);
     } on DioException catch (e) {
       developer.log(
-        'Failed to create post',
+        'Failed to create post - status: ${e.response?.statusCode}',
         name: 'PostService.createPost',
         error: e,
         stackTrace: e.stackTrace,
+      );
+      developer.log(
+        'Error response data: ${e.response?.data}',
+        name: 'PostService.createPost',
       );
       throw _handleError(e);
     } catch (e, stackTrace) {

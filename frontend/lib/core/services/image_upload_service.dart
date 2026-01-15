@@ -75,7 +75,7 @@ class ImageUploadService {
       final formData = FormData.fromMap({'file': multipartFile});
       final uploadUrl = '$baseUrl/upload/$endpoint';
       print('Upload URL: $uploadUrl');
-      
+
       // Note: Authorization header is added by ApiService interceptor
       print('Checking for stored token...');
       final token = await _apiService.getToken();
