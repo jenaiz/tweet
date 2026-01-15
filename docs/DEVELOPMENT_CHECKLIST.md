@@ -540,7 +540,9 @@
 - ✅ Backend retorna URLs absolutas (http://localhost:8000/uploads/...)
 - ✅ PostCard y PostDetailPage muestran imágenes con loading/error handlers
 - ✅ Logs exhaustivos en ImageUploadService para debugging iOS
-- ⏳ Pendiente: Probar desde iOS para ver logs del error "Not Found"
+- ✅ **Corregido:** URL duplicada /api/v1/api/v1 → /api/v1
+- ⚠️ **Problema detectado:** Authorization header = false (falta token)
+- 🔄 **Próximo paso:** Verificar por qué ApiService no está enviando el token en iOS
 
 ### Sprint 4.2.1 - Migración a S3 (Pendiente)
 - [ ] AWS S3 setup

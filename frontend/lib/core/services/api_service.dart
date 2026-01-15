@@ -191,4 +191,9 @@ class ApiService {
       rethrow;
     }
   }
+
+  // Token getter for debugging
+  Future<String?> getToken() async {
+    return await _storageService.getAccessToken();
+  }
 }

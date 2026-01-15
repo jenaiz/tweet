@@ -75,10 +75,14 @@ class ImageUploadService {
       final formData = FormData.fromMap({'file': multipartFile});
       final uploadUrl = '$baseUrl/upload/$endpoint';
       print('Upload URL: $uploadUrl');
-      print(
-        'Authorization header present: ${_dio.options.headers.containsKey('Authorization')}',
-      );
-      print('Authorization value: ${_dio.options.headers['Authorization']}');
+      
+      // Note: Authorization header is added by ApiService interceptor
+      print('Checking for stored token...');
+      final token = await _apiService.getToken();
+      print('Token present: ${token != null}');
+      if (token != null) {
+        print('Token preview: ${token.substring(0, 20)}...');
+      }
 
       // Upload
       print('Sending POST request...');
